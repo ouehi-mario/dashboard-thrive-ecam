@@ -425,8 +425,9 @@ html, body, .stApp, [class*="css"], button, input, textarea, h1, h2, h3, h4 { fo
   background:linear-gradient(180deg,#8F7DFF 0%,#6C5DD3 55%,#5644C8 100%); padding:16px 8px 12px;
   box-shadow:0 18px 40px -12px rgba(91,73,214,.55); overflow-y:auto; scrollbar-width:none; gap:10px !important; }
 .st-key-sidenav::-webkit-scrollbar { display:none; }
-.st-key-sidenav .sn-logo { width:54px; height:54px; margin:0 auto 6px; border-radius:18px; background:rgba(255,255,255,.18);
-  display:grid; place-items:center; font-size:26px; }
+.st-key-sidenav .sn-logo { width:100%; margin:0 auto 8px; border-radius:14px; background:#fff; padding:8px 6px;
+  display:grid; place-items:center; box-shadow:0 6px 16px -8px rgba(0,0,0,.35); }
+.st-key-sidenav .sn-logo img { width:100%; height:auto; display:block; }
 .st-key-sidenav [data-testid="stButtonGroup"] { display:flex !important; flex-direction:column !important; gap:6px;
   background:transparent !important; border:none !important; box-shadow:none !important; padding:0 !important; width:100%; }
 .st-key-sidenav [data-testid="stButtonGroup"] > div { display:flex !important; flex-direction:column !important; gap:6px; width:100%; }
@@ -547,7 +548,7 @@ html, body, .stApp, [class*="css"], button, input, textarea, h1, h2, h3, h4 { fo
 @media (max-width:768px) {
   .block-container { padding:.8rem .7rem 1.6rem !important; }
   .st-key-sidenav { position:static; width:auto; border-radius:18px; padding:8px; flex-direction:row !important; overflow-x:auto; }
-  .st-key-sidenav .sn-logo { display:none; }
+  .st-key-sidenav .sn-logo { flex:0 0 96px; width:96px; margin:0 6px 0 0; align-self:center; }
   .st-key-sidenav [data-testid="stButtonGroup"], .st-key-sidenav [data-testid="stButtonGroup"] > div { flex-direction:row !important; flex-wrap:nowrap !important; }
   .st-key-sidenav button { min-width:76px; min-height:52px; }
   .kpis { grid-template-columns:repeat(2, minmax(0,1fr)); gap:12px; }
@@ -568,6 +569,19 @@ NAV_ICONS = {
 KPI_COLORS = {"Producteurs enquêtés": "c-purple", "Producteurs suivis": "c-purple", "Refus d'engagement": "c-coral",
               "Engagement du ménage": "c-blue", "Inspection CSSVD": "c-teal", "Promesse de taille": "c-orange",
               "Parcours complet": "c-pink", "Saint": "c-green", "Sain": "c-green", "Sains": "c-green"}
+
+
+@st.cache_resource(show_spinner=False)
+def logo_data_uri() -> str:
+    """Logo OCEAN (copie allégée, mêmes proportions et couleurs) intégré à la page."""
+    import base64
+
+    path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "assets", "ocean_logo_sidebar.png")
+    try:
+        with open(path, "rb") as f:
+            return "data:image/png;base64," + base64.b64encode(f.read()).decode()
+    except OSError:
+        return ""
 
 
 def pct_txt(p: float) -> str:
@@ -2890,7 +2904,7 @@ with h0:
         coop = st.segmented_control("Coopérative", list(PAGES), default="ECAM", key="coop_sel",
                                     label_visibility="collapsed") or "ECAM"
 with st.container(key="sidenav"):  # barre latérale violette (fixée à gauche sur PC, en haut sur téléphone)
-    html("<div class='sn-logo'>🌿</div>")
+    html(f"<div class='sn-logo'><img src='{logo_data_uri()}' alt='OCEAN — Source &amp; Deliver'></div>")
     page = st.segmented_control("Navigation", PAGES[coop], default="Tableau de bord", key=f"nav_{coop}",
                                 format_func=lambda x: f"{NAV_ICONS[x][0]} {NAV_ICONS[x][1]}",
                                 label_visibility="collapsed") or "Tableau de bord"
