@@ -520,7 +520,7 @@ html, body, .stApp, [class*="css"], button, input, textarea, h1, h2, h3, h4 { fo
 .otbl tr:last-child td { border-bottom:none; }
 .pill2 { display:inline-block; min-width:70px; text-align:center; padding:4px 10px; border-radius:8px; font-size:.74rem; font-weight:800; color:#fff; }
 .pl-violet { background:#7B61FF; } .pl-coral { background:#FF6B81; } .pl-orange { background:#FFA24C; }
-.pl-green { background:#2FA36B; } .pl-grey { background:#C9CBD9; color:#4A4D63; }
+.pl-green { background:#2FA36B; } .pl-teal { background:#26B5A8; } .pl-grey { background:#C9CBD9; color:#4A4D63; }
 .tbl-foot { display:flex; justify-content:space-between; align-items:center; font-size:.78rem; color:var(--muted); font-weight:700; margin-top:8px; }
 .st-key-ov_freq [data-testid="stButtonGroup"], .st-key-dash_pg [data-testid="stButtonGroup"] { background:transparent !important; box-shadow:none !important; border:none !important; }
 .st-key-dash_pg { display:flex; justify-content:flex-end; }
@@ -609,6 +609,27 @@ def area_chart(df: pd.DataFrame, freq: str) -> go.Figure:
                         fillcolor=fill, hovertemplate="%{x|%d/%m}<br>%{y} " + name.lower() + "<extra></extra>")
     fig.update_xaxes(showgrid=False, tickformat="%d/%m" if freq != "Mois" else "%b %Y",
                      dtick=86400000 if freq == "Jour" and len(g) <= 14 else None)
+    fig.update_yaxes(gridcolor="rgba(138,143,163,.15)", zeroline=False, rangemode="tozero")
+    return base_layout(fig, 250)
+
+
+def area_series(series: list[tuple], freq: str) -> go.Figure:
+    """Courbes en aires : nombre de fiches par jour / semaine / mois pour chaque série (nom, dates, couleur, remplissage)."""
+    rule = {"Jour": "D", "Semaine": "W-MON", "Mois": "MS"}[freq]
+    fig = go.Figure()
+    n_pts = 0
+    for name, dates, color, fill in series:
+        d = pd.to_datetime(dates, errors="coerce").dropna()
+        if d.empty:
+            continue
+        g = pd.Series(1, index=d).groupby(pd.Grouper(freq=rule)).size()
+        n_pts = max(n_pts, len(g))
+        fig.add_scatter(x=g.index, y=g.values, name=name, mode="lines+markers",
+                        line=dict(color=color, width=3, shape="spline"),
+                        marker=dict(size=7, color=color, line=dict(width=2, color="white")), fill="tozeroy",
+                        fillcolor=fill, hovertemplate="%{x|%d/%m}<br>%{y} " + name.lower() + "<extra></extra>")
+    fig.update_xaxes(showgrid=False, tickformat="%d/%m" if freq != "Mois" else "%b %Y",
+                     dtick=86400000 if freq == "Jour" and n_pts <= 14 else None)
     fig.update_yaxes(gridcolor="rgba(138,143,163,.15)", zeroline=False, rangemode="tozero")
     return base_layout(fig, 250)
 
@@ -1969,8 +1990,8 @@ def initials(name: str) -> str:
 #   engagements des ménages → inspections CSSVD → promesses de taille
 # (contacts téléphoniques et noms des conjointes volontairement non chargés)
 # ----------------------------------------------------------------------------
-UPAS_STEPS = {"eng": ("Engagement du ménage", GREEN_L), "insp": ("Inspection CSSVD", GREEN),
-              "prom": ("Promesse de taille", DARK)}
+UPAS_STEPS = {"eng": ("Engagement du ménage", "#7B61FF"), "insp": ("Inspection CSSVD", TEAL),
+              "prom": ("Promesse de taille", AMBER)}
 MOIS_ABR = {f"{i + 1:02d}": m for i, m in enumerate(MOIS)}
 
 
@@ -2298,13 +2319,14 @@ def render_upas(page: str, pop) -> None:
         f"sections : {', '.join(f_sec)}" if f_sec else "",
         (f"période : {f_dates[0]:%d/%m/%Y} – {f_dates[1]:%d/%m/%Y}"
          if isinstance(f_dates, (tuple, list)) and len(f_dates) == 2 else "")] if x) or "toutes les données"
-    _pb = st.columns([3, 1])[1]
-    _pb.download_button("📄 Rapport PDF des indicateurs",
-                        lambda: upas_pdf(eng, insp, prom, suivi, anomalies, objectif, _filtres, n_lignes),
-                        file_name=f"rapport_indicateurs_UPAS_{pd.Timestamp.now(tz='Africa/Abidjan'):%Y-%m-%d}.pdf",
-                        mime="application/pdf", width="stretch", key="pdf_upas",
-                        help="Rapport synthétique : indicateurs, avancement et reste à faire par section, swollen shoot "
-                             "par section, état des parcelles, anomalies par type. Tient compte des filtres.")
+    if page != "Tableau de bord":  # sur le tableau de bord, le bouton est dans la carte « Parcours »
+        _pb = st.columns([3, 1])[1]
+        _pb.download_button("📄 Rapport PDF des indicateurs",
+                            lambda: upas_pdf(eng, insp, prom, suivi, anomalies, objectif, _filtres, n_lignes),
+                            file_name=f"rapport_indicateurs_UPAS_{pd.Timestamp.now(tz='Africa/Abidjan'):%Y-%m-%d}.pdf",
+                            mime="application/pdf", width="stretch", key="pdf_upas",
+                            help="Rapport synthétique : indicateurs, avancement et reste à faire par section, swollen "
+                                 "shoot par section, état des parcelles, anomalies par type. Tient compte des filtres.")
 
     if not anomalies.empty:
         resume = " · ".join(f"{n} {k.lower()}" for k, n in anomalies["Anomalie"].value_counts().items())
@@ -2333,71 +2355,150 @@ def render_upas(page: str, pop) -> None:
 
     # ======================================================================
     if page == "Tableau de bord":
-        left, right = st.columns([3, 1.05], gap="medium")
-        with left:
-            a1, a2, a3 = st.columns(3, gap="medium")
-            with a1, st.container(key="card_profile"):
-                html(f"""<div class='muted' style='color:rgba(255,255,255,.85)'>🧭 Parcours producteur</div>
-                <div style='margin-top:14px'>{funnel_html([("Engagés", n_eng), ("Inspectés", n_insp),
-                                                           ("Promesse", n_prom), ("Complet", n_complet)])}</div>""")
-            events = pd.concat([eng[["date"]].assign(agent_id="Engagement"),
-                                insp[["date"]].assign(agent_id="Inspection"),
-                                prom[["date"]].assign(agent_id="Promesse")])
-            fig, week = activity_chart(events)
-            with a2, st.container(key="card_activity"):
-                html(f"""<span class='arrow-btn'>↗</span><p class='card-title'>Activité</p>
-                <div style='display:flex; align-items:center; gap:12px; margin-top:8px'>
-                  <span class='big'>{week}</span><span class='muted'>fiches<br>7 derniers jours</span></div>""")
-                st.plotly_chart(fig, config=CFG, width="stretch")
-            with a3, st.container(key="card_ring"):
-                html("<span class='arrow-btn'>↗</span><p class='card-title'>Parcelles saines</p>")
-                st.plotly_chart(ring_chart(r_sain, "sans signes de CSSVD"), config=CFG, width="stretch")
-                n_foy = int((insp["foyers"] == True).sum())  # noqa: E712
-                html(f"""<div style='display:flex; gap:8px; justify-content:center; flex-wrap:wrap'>
-                <span class='cal-chip'>✓ Saines · {ins_ok - n_signes}</span><span class='cal-chip'>⚠ Signes · {n_signes}</span>
-                <span class='cal-chip' style='background:var(--hero);color:#fff;border-color:transparent'>Foyers · {n_foy}</span></div>""")
+        # --- ligne 1 : parcours (courbes) + analyse ------------------------------
+        r1a, r1b = st.columns([2.1, 1], gap="medium")
+        with r1a, st.container(key="card_overview"):
+            t1, t2 = st.columns([1.4, 1], vertical_alignment="center")
+            t1.markdown("<p class='card-title' style='margin:0'>Parcours</p>"
+                        "<div class='muted' style='font-size:.8rem'>Engagement → inspection CSSVD → promesse de taille</div>",
+                        unsafe_allow_html=True)
+            with t2, st.container(key="ov_freq"):
+                freq = st.segmented_control("Période", ["Jour", "Semaine", "Mois"], default="Jour", key="upas_freq_sel",
+                                            label_visibility="collapsed") or "Jour"
+            c_l, c_r = st.columns([1, 2.6], gap="medium")
+            with c_l:
+                html(f"<div class='ov-big'>{fmt(n_suivis)}</div><div class='ov-lab'>Producteurs suivis</div>"
+                     f"<div class='ov-big'>{fmt(n_complet)}</div><div class='ov-lab'>Parcours complets "
+                     f"({pct(n_complet / n_suivis if n_suivis else np.nan)})</div>")
+                st.download_button("📄 Rapport PDF", lambda: upas_pdf(eng, insp, prom, suivi, anomalies, objectif,
+                                                                      _filtres, n_lignes),
+                                   file_name=f"rapport_UPAS_{pd.Timestamp.now(tz='Africa/Abidjan'):%Y-%m-%d}.pdf",
+                                   mime="application/pdf", type="primary", key="ov_pdf_upas", width="stretch")
+            with c_r:
+                html("<div class='legend'><span><i style='background:#7B61FF'></i>Engagements</span>"
+                     "<span><i style='background:#26B5A8'></i>Inspections</span>"
+                     "<span><i style='background:#FFA24C'></i>Promesses</span></div>")
+                st.plotly_chart(area_series([("Engagements", eng["date"], "#7B61FF", "rgba(123,97,255,.20)"),
+                                             ("Inspections", insp["date"], "#26B5A8", "rgba(38,181,168,.18)"),
+                                             ("Promesses", prom["date"], "#FFA24C", "rgba(255,162,76,.20)")], freq),
+                                config=CFG, width="stretch")
+            html(mini_stats([("🗺️", "#4A7CF7", "Sections", fmt(n_sec)),
+                             ("🏘️", "#FF6B81", "Localités", fmt(n_loc)),
+                             ("🌳", "#7B61FF", "Hectares", fmt(hectares)),
+                             ("✂️", "#FFA24C", "À tailler", f"{fmt(prom['sup_tailler'].sum())} ha")]))
 
-            b1, b2 = st.columns([1, 2], gap="medium")
-            with b1, st.container(key="card_accordion"):
-                with st.expander("Producteurs par section", expanded=True):
-                    html(minibars(suivi["section"].value_counts().head(8), n_suivis))
-                with st.expander("Type de ménage"):
-                    html(minibars(eng["menage"].value_counts()))
-                with st.expander("Variétés cultivées"):
-                    html(minibars(split_counts(insp["varietes"])))
-                with st.expander("Densité de plantation"):
-                    html(minibars(insp["densite"].value_counts()))
-                with st.expander("Ménages avec conjointe"):
-                    html(minibars(eng.drop_duplicates("code")["conjointe"].map({True: "Avec conjointe",
-                                                                                False: "Sans conjointe"}).value_counts()))
-            with b2, st.container(key="card_sections"):
+        etapes = [("✅ Parcours complet", "Complet", "#7B61FF"), ("🔍 Inspecté — promesse à faire", "Promesse à faire", "#26B5A8"),
+                  ("📝 Engagé — inspection à faire", "Inspection à faire", "#FFC93C"),
+                  ("⚠ Promesse sans inspection", "Promesse sans inspection", "#FF6B81")]
+        vals = [int((suivi["etape"] == e).sum()) if n_suivis else 0 for e, _, _ in etapes]
+        with r1b, st.container(key="card_analytics"):
+            html("<div style='display:flex;justify-content:space-between;align-items:center'>"
+                 "<p class='card-title' style='margin:0'>Analyse</p><span class='muted'>Étape du parcours</span></div>")
+            st.plotly_chart(donut_chart(vals, [c for _, _, c in etapes],
+                                        pct(n_complet / n_suivis if n_suivis else np.nan), "parcours complet"),
+                            config=CFG, width="stretch")
+            html("<div class='legend' style='justify-content:center;flex-wrap:wrap'>" + "".join(
+                f"<span><i style='background:{c}'></i>{lab} · {v}</span>" for (_, lab, c), v in zip(etapes, vals) if v)
+                 + "</div>")
+
+        # --- ligne 2 : activités récentes + derniers producteurs --------------------
+        r2a, r2b = st.columns([1, 2.1], gap="medium")
+        ev = pd.concat([t[["code", "section", "date", "synchro"]].assign(kind=k) for t, k in
+                        ((eng, "eng"), (insp, "insp"), (prom, "prom")) if not t.empty])
+        ev["quand"] = ev["synchro"].fillna(ev["date"])
+        ev = ev.dropna(subset=["quand"]).sort_values("quand", ascending=False)
+        kinds = {"eng": ("🤝", "#7B61FF", "Engagement du ménage"), "insp": ("🔍", "#26B5A8", "Inspection CSSVD"),
+                 "prom": ("✂️", "#FFA24C", "Promesse de taille")}
+        with r2a, st.container(key="card_recent"):
+            html("<p class='card-title' style='margin:0'>Activités récentes</p>")
+            rows = []
+            for r in ev.head(5).itertuples():
+                ic, col, tt = kinds[r.kind]
+                if r.kind == "insp" and insp.loc[insp["code"] == r.code, "signes"].eq(True).any():
+                    ic, col, tt = "🦠", "#FF6B81", "Inspection : signes de CSSVD"
+                who = " · ".join(str(x) for x in (r.code, r.section) if pd.notna(x))
+                rows.append(f"<div class='tl-row'><div class='when'>{time_ago(r.quand)}</div>"
+                            f"<div class='ci' style='background:{col}'>{ic}</div>"
+                            f"<div><div class='tt'>{tt}</div><div class='ts'>{who}</div></div></div>")
+            html("<div class='tl'>" + "".join(rows) + "</div>" if rows else "<div class='muted'>Aucune fiche datée.</div>")
+
+        with r2b, st.container(key="card_orders"):
+            o1, o2 = st.columns([1.6, 1], vertical_alignment="center")
+            o1.markdown("<p class='card-title' style='margin:0'>Derniers producteurs</p>"
+                        "<div class='muted' style='font-size:.8rem'>Où en est chaque producteur dans le parcours</div>",
+                        unsafe_allow_html=True)
+            q = o2.text_input("Rechercher", placeholder="🔎 Rechercher (code, section, localité…)", key="upas_q",
+                              label_visibility="collapsed")
+            t = suivi.copy() if n_suivis else pd.DataFrame(columns=["code"])
+            if n_suivis:
+                t["_d"] = t[["date_eng", "date_insp", "date_prom"]].max(axis=1)
+                t = t.sort_values("_d", ascending=False)
+                if q:
+                    ql = q.lower()
+                    t = t[t[["code", "section", "localite"]].astype(str)
+                          .apply(lambda c: c.str.lower().str.contains(ql, regex=False)).any(axis=1)]
+            per = 6
+            n_pg = max(1, min(-(-len(t) // per), 8))
+            pg = st.session_state.get("upas_pg_sel") or 1
+            pg = pg if pg <= n_pg else 1
+            view = t.iloc[(pg - 1) * per: pg * per]
+
+            def pl(ok, yes, cls):
+                return f"<span class='pill2 {cls}'>{yes}</span>" if ok else "<span class='pill2 pl-grey'>À faire</span>"
+
+            def sig(v):
+                return ("<span class='pill2 pl-orange'>Signes</span>" if v == True else  # noqa: E712
+                        "<span class='pill2 pl-green'>Sain</span>" if v == False else  # noqa: E712
+                        "<span class='pill2 pl-grey'>—</span>")
+
+            body = "".join(
+                f"<tr><td class='b'>{r.code}</td><td>{r.section if pd.notna(r.section) else ''}</td>"
+                f"<td>{r.localite if pd.notna(r.localite) else ''}</td>"
+                f"<td>{pl(r.engage, 'Engagé', 'pl-violet')}</td><td>{pl(r.inspecte, 'Inspecté', 'pl-teal')}</td>"
+                f"<td>{pl(r.promesse, 'Promesse', 'pl-orange')}</td><td>{sig(r.signes)}</td></tr>"
+                for r in view.itertuples()) if n_suivis else ""
+            html("<table class='otbl'><thead><tr><th>Code</th><th>Section</th><th>Localité</th><th>Engagement</th>"
+                 f"<th>Inspection</th><th>Promesse</th><th>CSSVD</th></tr></thead><tbody>{body}</tbody></table>"
+                 f"<div class='tbl-foot'><span>Affichage de {min((pg - 1) * per + 1, len(t))} à {min(pg * per, len(t))} "
+                 f"sur {len(t)} producteurs</span><span>Liste complète : page Suivi</span></div>")
+            if n_pg > 1:
+                with st.container(key="dash_pg"):
+                    st.segmented_control("Page", list(range(1, n_pg + 1)), default=1, key="upas_pg_sel",
+                                         label_visibility="collapsed")
+
+        # --- ligne 3 : état des parcelles + répartition ------------------------------
+        r3a, r3b = st.columns([1.15, 1], gap="medium")
+        etats = split_counts(insp["etat"]).head(7)
+        icons = ["🌿", "🐛", "🌳", "☀️", "💧", "🍂", "🪓"]
+        items = "".join(
+            f"<div class='task'><div class='ic on'>{icons[i % 7]}</div><div><div class='t1'>{k}</div>"
+            f"<div class='t2'>{v} producteur{'s' if v > 1 else ''} · {v / max(insp['code'].nunique(), 1) * 100:.0f}%</div></div>"
+            f"<div class='ck on'>✓</div></div>" for i, (k, v) in enumerate(etats.items()))
+        with r3a, st.container(key="dark_etat"):
+            html(f"""<div style='display:flex; justify-content:space-between; align-items:center; margin-bottom:6px'>
+            <span style='font-size:1.15rem;font-weight:800'>État des parcelles</span><span style='font-size:1.8rem;font-weight:900'>{insp['code'].nunique()}</span></div>
+            <div style='color:rgba(255,255,255,.8);font-size:.78rem;margin-bottom:6px'>observations lors des inspections CSSVD ·
+            {ins_ok - n_signes} saine(s), {n_signes} avec signes</div>{items}""")
+        with r3b, st.container(key="card_accordion"):
+            html("<p class='card-title'>Répartition</p>")
+            with st.expander("Producteurs par section", expanded=True):
+                html(minibars(suivi["section"].value_counts().head(8), n_suivis))
+            with st.expander("Type de ménage"):
+                html(minibars(eng["menage"].value_counts()))
+            with st.expander("Variétés cultivées"):
+                html(minibars(split_counts(insp["varietes"])))
+            with st.expander("Densité de plantation"):
+                html(minibars(insp["densite"].value_counts()))
+            with st.expander("Ménages avec conjointe"):
+                html(minibars(eng.drop_duplicates("code")["conjointe"].map({True: "Avec conjointe",
+                                                                            False: "Sans conjointe"}).value_counts()))
+            with st.expander("Période de taille souhaitée"):
+                html(minibars(prom["periode"].map(periode_label).value_counts()))
+
+        if n_suivis:
+            with st.container(key="card_sections"):
                 html("<p class='card-title'>Avancement par section</p>")
-                if n_suivis:
-                    st.plotly_chart(section_progress(suivi), config=CFG, width="stretch")
-
-        with right:
-            per = prom["periode"].value_counts().sort_index()
-            tot = max(int(per.sum()), 1)
-            seg_cols = [GREEN, DARK, GREY, GREEN_L, "#7B61FF"]
-            seg = "".join(
-                f"<div style='flex:{max(v / tot, .1):.3f}'><span class='muted' style='color:var(--ink)'>{v / tot * 100:.0f}%</span>"
-                f"<div class='bar' style='background:{seg_cols[i % 5]}'>{periode_label(k).split()[0] if v / tot > .2 else ''}</div></div>"
-                for i, (k, v) in enumerate(per.items()))
-            with st.container(key="card_docs"):
-                html(f"""<div style='display:flex; justify-content:space-between; align-items:center'>
-                <p class='card-title'>Période de taille</p><span class='big' style='font-size:2rem'>{int(prom['sup_tailler'].sum())} ha</span></div>
-                <div class='seg'>{seg}</div>""")
-            etats = split_counts(insp["etat"]).head(7)
-            icons = ["🌿", "🐛", "🌳", "☀️", "💧", "🍂", "🪓"]
-            items = "".join(
-                f"<div class='task'><div class='ic on'>{icons[i % 7]}</div><div><div class='t1'>{k}</div>"
-                f"<div class='t2'>{v} producteur{'s' if v > 1 else ''} · {v / max(insp['code'].nunique(), 1) * 100:.0f}%</div></div>"
-                f"<div class='ck on'>✓</div></div>" for i, (k, v) in enumerate(etats.items()))
-            with st.container(key="dark_etat"):
-                html(f"""<div style='display:flex; justify-content:space-between; align-items:center; margin-bottom:6px'>
-                <span style='font-size:1.25rem'>État des parcelles</span><span style='font-size:2rem;font-weight:300'>{insp['code'].nunique()}</span></div>
-                <div class='t2' style='color:#a8a8a8;font-size:.78rem;margin-bottom:6px'>observations lors des inspections CSSVD</div>
-                {items}""")
+                st.plotly_chart(section_progress(suivi), config=CFG, width="stretch")
 
     # ======================================================================
     elif page == "Suivi producteurs":
