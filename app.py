@@ -418,27 +418,27 @@ THEME_CSS = """
         --shadow:0 4px 24px rgba(31,35,85,.06); }
 html, body, .stApp, [class*="css"], button, input, textarea, h1, h2, h3, h4 { font-family:'Nunito', sans-serif !important; }
 .stApp { background:var(--bg) !important; background-image:none !important; }
-.block-container { max-width:1500px; padding:1.2rem 1.6rem 2.4rem 128px !important; }
+.block-container { max-width:1540px; padding:1.2rem 1.6rem 2.4rem 172px !important; }
 
 /* ---- barre latérale violette (icônes) ---- */
-.st-key-sidenav { position:fixed; left:16px; top:16px; bottom:16px; width:92px; z-index:999990; border-radius:24px;
+.st-key-sidenav { position:fixed; left:16px; top:16px; bottom:16px; width:132px; z-index:999990; border-radius:24px;
   background:linear-gradient(180deg,#8F7DFF 0%,#6C5DD3 55%,#5644C8 100%); padding:16px 8px 12px;
   box-shadow:0 18px 40px -12px rgba(91,73,214,.55); overflow-y:auto; scrollbar-width:none; gap:10px !important; }
 .st-key-sidenav::-webkit-scrollbar { display:none; }
-.st-key-sidenav .sn-logo { width:100%; margin:0 auto 8px; border-radius:14px; background:#fff; padding:8px 6px;
+.st-key-sidenav .sn-logo { width:100%; margin:0 auto 10px; border-radius:16px; background:#fff; padding:10px 8px;
   display:grid; place-items:center; box-shadow:0 6px 16px -8px rgba(0,0,0,.35); }
 .st-key-sidenav .sn-logo img { width:100%; height:auto; display:block; }
 .st-key-sidenav [data-testid="stButtonGroup"] { display:flex !important; flex-direction:column !important; gap:6px;
   background:transparent !important; border:none !important; box-shadow:none !important; padding:0 !important; width:100%; }
 .st-key-sidenav [data-testid="stButtonGroup"] > div { display:flex !important; flex-direction:column !important; gap:6px; width:100%; }
-.st-key-sidenav button { width:100% !important; min-height:58px; border-radius:16px !important; border:none !important;
+.st-key-sidenav button { width:100% !important; min-height:64px; border-radius:16px !important; border:none !important;
   background:transparent !important; padding:6px 2px !important; box-shadow:none !important; transform:none !important; }
 .st-key-sidenav button > div, .st-key-sidenav button div { flex-direction:column !important; gap:3px !important; align-items:center !important; justify-content:center !important; }
 .st-key-sidenav button [data-testid="stMarkdownContainer"] { width:100%; }
 .st-key-sidenav button span[data-has-shortcut] { display:flex !important; flex-direction:column !important; align-items:center !important; gap:4px !important; }
-.st-key-sidenav button p { color:rgba(255,255,255,.78) !important; font-size:.62rem !important; font-weight:700 !important;
-  line-height:1.1; white-space:nowrap; text-align:center; overflow:hidden; text-overflow:ellipsis; max-width:76px; }
-.st-key-sidenav button span[data-testid="stIconMaterial"] { color:rgba(255,255,255,.85) !important; font-size:1.45rem !important; }
+.st-key-sidenav button p { color:rgba(255,255,255,.82) !important; font-size:.76rem !important; font-weight:700 !important;
+  line-height:1.15; white-space:nowrap; text-align:center; overflow:hidden; text-overflow:ellipsis; max-width:112px; }
+.st-key-sidenav button span[data-testid="stIconMaterial"] { color:rgba(255,255,255,.88) !important; font-size:1.7rem !important; }
 .st-key-sidenav button:hover { background:rgba(255,255,255,.12) !important; }
 .st-key-sidenav button[aria-checked="true"], .st-key-sidenav button[kind="segmented_controlActive"] {
   background:rgba(255,255,255,.24) !important; box-shadow:inset 0 0 0 1px rgba(255,255,255,.18) !important; }
