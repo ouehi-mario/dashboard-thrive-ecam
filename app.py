@@ -473,6 +473,14 @@ html, body, .stApp, [class*="css"], button, input, textarea, h1, h2, h3, h4 { fo
 .fn-tr > div { background:linear-gradient(90deg,#fff, rgba(255,255,255,.55)); }
 .ev.g { background:linear-gradient(135deg,#8F7DFF,#5B49D6); }
 
+/* ---- rangées alignées : les cartes d'une même rangée ont la même hauteur ---- */
+[data-testid="stColumn"] > [data-testid="stVerticalBlock"] > [data-testid="stLayoutWrapper"]:has(> [class*="st-key-card"]),
+[data-testid="stColumn"] > [data-testid="stVerticalBlock"] > [data-testid="stLayoutWrapper"]:has(> [class*="st-key-dark"]) {
+  flex:1 1 auto; }
+[data-testid="stColumn"] > [data-testid="stVerticalBlock"] > [data-testid="stLayoutWrapper"] > [class*="st-key-card"],
+[data-testid="stColumn"] > [data-testid="stVerticalBlock"] > [data-testid="stLayoutWrapper"] > [class*="st-key-dark"] {
+  height:100%; }
+
 /* ---- cartes d'indicateurs en dégradé ---- */
 .kpis { display:grid; grid-template-columns:repeat(6, minmax(0,1fr)); gap:18px; margin:14px 0 18px; }
 .kpis .kpi { border:none; border-radius:18px; padding:16px 16px 14px; color:#fff; backdrop-filter:none;
