@@ -738,7 +738,7 @@ SPEC = {
     "submission": ("_submission_time", False),
     "agent_id": ("agent/id de l'agent", False),
     "agent_nom": ("agent/nom_agent", False),
-    "prod_code": ("producteur/code planteur", False),
+    "prod_code": ("producteur/code producteur", False),
     "prod_nom": ("producteur/nom_prod", False),
     "genre": ("producteur/genre", False),
     "section": ("producteur/section_prod", False),
@@ -967,9 +967,9 @@ def cssvd_table(data: pd.DataFrame) -> pd.DataFrame:
     d["nb_symptomes"] = (d[sym_cols] == 1).sum(axis=1)
     out = pd.DataFrame({
         "Date enquête": d["date"].dt.strftime("%d/%m/%Y %H:%M"),
-        "ID coach": d["agent_id"], "Nom coach": d["agent_nom"],
-        "Code planteur": d["prod_code"], "Nom producteur": d["prod_nom"], "Genre": d["genre"],
-        "Année naissance": d["annee"].astype("Int64"),
+        "ID coach": d["agent_id"], "Nom du coach": d["agent_nom"],
+        "Code producteur": d["prod_code"], "Nom du producteur": d["prod_nom"], "Genre": d["genre"],
+        "Année de naissance": d["annee"].astype("Int64"),
         "Section": d["section"], "Localité": d["localite"], "Lieu de résidence": d["campement"],
         "Code parcelle": d["plantation"],
         "Superficie parcelle (ha)": d["sup_parc"].round(2), "Superficie totale (ha)": d["sup_tot"].round(2),
@@ -978,14 +978,19 @@ def cssvd_table(data: pd.DataFrame) -> pd.DataFrame:
     for k in sym_cols:
         out[SYMPTOMES[k][0]] = np.where(d[k] == 1, "Oui", "Non")
     out["Engagement"] = d["engagement"].map({True: "Oui", False: "Non"})
-    out["Fiche inspection CSSVD"] = np.where(d["doc_fiche"] == 1, "Oui", "Non")
+    out["Inspection CSSVD"] = np.where(d["doc_fiche"] == 1, "Oui", "Non")
     out["Promesse de taille"] = np.where(d["doc_promesse"] == 1, "Oui", "Non")
     out["Latitude"], out["Longitude"] = d["lat"], d["lon"]
     for k in sym_cols:
         if f"photo_{k}" in d:
             out[f"Photo – {SYMPTOMES[k][0]}"] = d[f"photo_{k}"]
     out = out.dropna(axis=1, how="all")
-    return out.sort_values(["Section", "ID coach", "Nom producteur"], na_position="last").reset_index(drop=True)
+    ordre = ["Code producteur", "Nom du producteur", "Genre", "Année de naissance", "Section", "Localité",
+             "Lieu de résidence", "Code parcelle", "ID coach", "Nom du coach", "Date enquête",
+             "Superficie parcelle (ha)", "Superficie totale (ha)", "Engagement", "Inspection CSSVD",
+             "Promesse de taille", "Nb symptômes", "Symptômes observés"]
+    out = out[[c for c in ordre if c in out] + [c for c in out if c not in ordre]]
+    return out.sort_values(["Section", "ID coach", "Nom du producteur"], na_position="last").reset_index(drop=True)
 
 
 def _style_sheet(ws, t: pd.DataFrame, freeze: str = "F2") -> None:
@@ -1063,15 +1068,15 @@ def upas_xlsx_by_section(t: pd.DataFrame) -> bytes:
 
 def ecam_xlsx_by_section(t: pd.DataFrame) -> bytes:
     """Liste ECAM des parcelles avec swollen shoot : feuille « Résumé » + une feuille par section."""
-    t = t.sort_values(["Section", "ID coach", "Nom producteur"], na_position="last")
+    t = t.sort_values(["Section", "ID coach", "Nom du producteur"], na_position="last")
     t = t.assign(Section=t["Section"].fillna("Sans section"))
     oui = lambda c: int((c == "Oui").sum())  # noqa: E731
     sym_cols = [v[0] for v in SYMPTOMES.values() if v[0] in t]
-    flag_cols = [c for c in ["Engagement", "Fiche inspection CSSVD", "Promesse de taille"] if c in t]
+    flag_cols = [c for c in ["Engagement", "Inspection CSSVD", "Promesse de taille"] if c in t]
 
     def summarize(g: pd.DataFrame) -> dict:
-        row = {"Parcelles": len(g), "Producteurs": g["Code planteur"].nunique(), "Coachs": g["ID coach"].nunique(),
-               "Superficie totale (ha)": round(g.drop_duplicates("Code planteur")["Superficie totale (ha)"].sum(), 2)}
+        row = {"Parcelles": len(g), "Producteurs": g["Code producteur"].nunique(), "Coachs": g["ID coach"].nunique(),
+               "Superficie totale (ha)": round(g.drop_duplicates("Code producteur")["Superficie totale (ha)"].sum(), 2)}
         row.update({c: oui(g[c]) for c in sym_cols})
         row.update({f"{c} (Oui)": oui(g[c]) for c in flag_cols})
         return row
@@ -1093,20 +1098,20 @@ def ecam_producteurs_table(pp: pd.DataFrame, fiches: pd.DataFrame) -> pd.DataFra
     p = pp[pp["prod_code"].notna()].set_index("prod_code").join(par)
     yn = {True: "Oui", False: "Non"}
     t = pd.DataFrame({
-        "Code planteur": p.index, "Nom producteur": p["prod_nom"].values, "Genre": p["genre"].values,
-        "Année naissance": p["annee"].astype("Int64").values,
+        "Code producteur": p.index, "Nom du producteur": p["prod_nom"].values, "Genre": p["genre"].values,
+        "Année de naissance": p["annee"].astype("Int64").values,
         "Section": p["section"].values, "Localité": p["localite"].values, "Lieu de résidence": p["campement"].values,
-        "ID coach": p["agent_id"].values, "Nom coach": p["agent_nom"].values,
-        "Code(s) parcelle": p["parcelles"].values, "Nb parcelles": p["nb_parcelles"].values,
+        "ID coach": p["agent_id"].values, "Nom du coach": p["agent_nom"].values,
+        "Parcelle(s)": p["parcelles"].values, "Nb parcelles": p["nb_parcelles"].values,
         "Nb fiches": p["nb_fiches"].values, "Superficie totale (ha)": p["sup_tot"].round(2).values,
         "Engagement": p["engagement"].map(yn).values,
-        "Fiche inspection CSSVD": np.where(p["doc_fiche"] == 1, "Oui", "Non"),
+        "Inspection CSSVD": np.where(p["doc_fiche"] == 1, "Oui", "Non"),
         "Promesse de taille": np.where(p["doc_promesse"] == 1, "Oui", "Non"),
         "Signes CSSVD": p["cssvd"].map(yn).values,
         "Latitude": p["lat"].values, "Longitude": p["lon"].values,
         "Dernière fiche": p["date"].dt.strftime("%d/%m/%Y %H:%M").values,
     })
-    return t.sort_values(["Section", "Nom producteur"], na_position="last").reset_index(drop=True)
+    return t.sort_values(["Section", "Nom du producteur"], na_position="last").reset_index(drop=True)
 
 
 def ecam_prod_xlsx_by_section(t: pd.DataFrame) -> bytes:
@@ -1115,11 +1120,11 @@ def ecam_prod_xlsx_by_section(t: pd.DataFrame) -> bytes:
 
     def summarize(g: pd.DataFrame) -> dict:
         oui = lambda c: int((g[c] == "Oui").sum())  # noqa: E731
-        return {"Producteurs": g["Code planteur"].nunique(),
+        return {"Producteurs": g["Code producteur"].nunique(),
                 "Femmes": int(g["Genre"].astype(str).str.lower().str.startswith("f").sum()),
                 "Hommes": int(g["Genre"].astype(str).str.lower().str.startswith("h").sum()),
                 "Engagés": oui("Engagement"), "Refus": int((g["Engagement"] == "Non").sum()),
-                "Fiche inspection CSSVD": oui("Fiche inspection CSSVD"),
+                "Inspection CSSVD": oui("Inspection CSSVD"),
                 "Promesse de taille": oui("Promesse de taille"), "Signes CSSVD": oui("Signes CSSVD"),
                 "Superficie totale (ha)": round(g["Superficie totale (ha)"].sum(), 2),
                 "Parcelles": int(g["Nb parcelles"].sum()), "Fiches saisies": int(g["Nb fiches"].sum())}
@@ -1615,7 +1620,7 @@ def photo_index(raw: pd.DataFrame) -> pd.DataFrame:
     for c in cols:
         v = raw[c].astype("string").str.strip()
         for i in v[v.str.startswith("http").fillna(False)].index:
-            rows.append({"Code planteur": raw.at[i, c_code] if c_code else "", "Nom producteur": raw.at[i, c_nom] if c_nom else "",
+            rows.append({"Code producteur": raw.at[i, c_code] if c_code else "", "Nom du producteur": raw.at[i, c_nom] if c_nom else "",
                          "Coach": raw.at[i, c_coach] if c_coach else "",
                          "Photo": re.sub(r"_URL$", "", c.split("/")[-1]).replace("📷", "").strip(),
                          "Soumis le": raw.at[i, c_sub] if c_sub else "", "Lien Kobo": v[i]})
@@ -1939,11 +1944,13 @@ def ring_chart(rate: float, label: str) -> go.Figure:
     return base_layout(fig, 200)
 
 
-def bar_h(series: pd.Series, h: int = 300, color: str = GREEN) -> go.Figure:
-    s = series.sort_values()
+def bar_h(series: pd.Series, h: int = 300, color: str = GREEN, sort: bool = True) -> go.Figure:
+    """Barres horizontales ; sort=False garde l'ordre donné (classes d'âge…), la 1re catégorie en haut."""
+    s = series.sort_values() if sort else series.iloc[::-1]
     fig = go.Figure(go.Bar(x=s.values, y=s.index.astype(str), orientation="h",
                            marker=dict(color=color, cornerradius=6), text=s.values, textposition="outside"))
-    fig.update_xaxes(visible=False)
+    fig.update_traces(cliponaxis=False)  # la valeur au bout de la barre n'est jamais coupée
+    fig.update_xaxes(visible=False, range=[0, (float(s.max()) if len(s) else 1) * 1.15])
     fig.update_yaxes(showgrid=False)
     return base_layout(fig, h)
 
@@ -2271,7 +2278,7 @@ def render_upas(page: str, pop) -> None:
             st.caption(f"{SLOTS[s]['label'].split('· ')[1]} : **{name or 'aucun fichier'}**"
                        f"{f' · {len(r)} lignes' if r is not None else ''}{maj}")
         secs = sorted(set(pd.concat([eng_all["section"], insp_all["section"], prom_all["section"]]).dropna()))
-        f_sec = st.multiselect("Sections", secs, key="upas_sec")
+        f_sec = st.multiselect("Sections", secs, key="upas_sec", placeholder="Toutes les sections")
         alld = pd.concat([eng_all["date"], insp_all["date"], prom_all["date"]]).dropna()
         f_dates = ()
         if not alld.empty:
@@ -2333,14 +2340,7 @@ def render_upas(page: str, pop) -> None:
         f"sections : {', '.join(f_sec)}" if f_sec else "",
         (f"période : {f_dates[0]:%d/%m/%Y} – {f_dates[1]:%d/%m/%Y}"
          if isinstance(f_dates, (tuple, list)) and len(f_dates) == 2 else "")] if x) or "toutes les données"
-    if page != "Tableau de bord":  # sur le tableau de bord, le bouton est dans la carte « Parcours »
-        _pb = st.columns([3, 1])[1]
-        _pb.download_button("📄 Rapport PDF des indicateurs",
-                            lambda: upas_pdf(eng, insp, prom, suivi, anomalies, objectif, _filtres, n_lignes),
-                            file_name=f"rapport_indicateurs_UPAS_{pd.Timestamp.now(tz='Africa/Abidjan'):%Y-%m-%d}.pdf",
-                            mime="application/pdf", width="stretch", key="pdf_upas",
-                            help="Rapport synthétique : indicateurs, avancement et reste à faire par section, swollen "
-                                 "shoot par section, état des parcelles, anomalies par type. Tient compte des filtres.")
+    # rapport PDF : carte « Parcours » de l'accueil et page Rapports
 
     if not anomalies.empty:
         resume = " · ".join(f"{n} {k.lower()}" for k, n in anomalies["Anomalie"].value_counts().items())
@@ -2526,10 +2526,10 @@ def render_upas(page: str, pop) -> None:
             if n_suivis:
                 st.plotly_chart(section_progress(suivi), config=CFG, width="stretch")
         with st.container(key="card_u_table"):
-            html("<p class='card-title'>🧾 Liste de suivi des producteurs</p>"
+            html("<p class='card-title'>Liste de suivi des producteurs</p>"
                  "<div class='muted'>1 ligne = 1 producteur · ce qui est fait et ce qui reste à faire</div>")
             e1, e2 = st.columns(2)
-            f_et = e1.multiselect("Étape", sorted(suivi["etape"].unique()) if n_suivis else [], key="u_et")
+            f_et = e1.multiselect("Étape", sorted(suivi["etape"].unique()) if n_suivis else [], key="u_et", placeholder="Toutes les étapes")
             q = e2.text_input("Rechercher", placeholder="Code producteur, localité…", key="u_q")
             t = pd.DataFrame({
                 "Code producteur": suivi["code"], "Section": suivi["section"], "Localité": suivi["localite"],
@@ -2646,7 +2646,7 @@ def render_upas(page: str, pop) -> None:
                  "<div class='muted'>superficie totale à tailler</div>")
         with st.container(key="card_p_todo"):
             todo = prom[~prom["code"].isin(set(insp["code"].dropna()))]  # absente du fichier des inspections
-            html(f"<p class='card-title'>📋 Promesses sans inspection CSSVD · {len(todo)}</p>"
+            html(f"<p class='card-title'>Promesses sans inspection CSSVD · {len(todo)}</p>"
                  "<div class='muted'>Parcelles à inspecter avant la taille</div>")
             if todo.empty:
                 st.success("Toutes les promesses de taille ont une inspection CSSVD.")
@@ -2700,7 +2700,7 @@ def render_upas(page: str, pop) -> None:
 
         c1, c2 = st.columns(2, gap="medium")
         with c1, st.container(key="card_ur_coop"):
-            html("<p class='card-title'>🏢 Toute la coopérative</p>"
+            html("<p class='card-title'>Toute la coopérative</p>"
                  f"<div class='muted'>{n_suivis} producteurs suivis · {suivi['section'].nunique() if n_suivis else 0} "
                  "sections</div>")
             st.download_button("📄 Rapport de la coopérative",
@@ -2709,7 +2709,7 @@ def render_upas(page: str, pop) -> None:
                                type="primary", width="stretch", key="ur_coop")
         secs = sorted(suivi["section"].dropna().unique()) if n_suivis else []
         with c2, st.container(key="card_ur_sec"):
-            html("<p class='card-title'>🗺️ Par section (équipe)</p>"
+            html("<p class='card-title'>Par section (équipe)</p>"
                  "<div class='muted'>Le nom du coach n'est pas dans les fichiers UPAS : les équipes sont suivies par section</div>")
             sec = st.selectbox("Section", secs, key="ur_sec_sel", label_visibility="collapsed")
             if sec:
@@ -2722,16 +2722,16 @@ def render_upas(page: str, pop) -> None:
                 key="ur_sec_zip", disabled=not secs)
         if n_suivis:
             with st.container(key="card_ur_apercu"):
-                html("<p class='card-title'>📊 Aperçu : avancement par section</p>"
+                html("<p class='card-title'>Aperçu : avancement par section</p>"
                      "<div class='muted'>Les mêmes chiffres que dans les rapports PDF</div>")
                 g = suivi.assign(section=suivi["section"].fillna("Sans section")).groupby("section")
                 ap = pd.DataFrame({"Producteurs": g.size(), "Engagés": g["engage"].sum(),
                                    "Inspectés": g["inspecte"].sum(), "Promesses": g["promesse"].sum(),
                                    "Parcours complet": g["complet"].sum()}).astype(int).reset_index()
-                ap["% complet"] = ap["Parcours complet"] / ap["Producteurs"]
+                ap["% complet"] = ap["Parcours complet"] / ap["Producteurs"] * 100
                 st.dataframe(ap.rename(columns={"section": "Section"}), width="stretch", hide_index=True,
                              column_config={"% complet": st.column_config.ProgressColumn(
-                                 "% complet", format="percent", min_value=0, max_value=1)})
+                                 "% complet", format="%.0f %%", min_value=0, max_value=100)})
 
     # ======================================================================
     else:
@@ -2938,8 +2938,8 @@ with pop:
     st.caption(f"Données : **{source}** · {len(df_all)} lignes{maj}")
     sec_opts = sorted(df_all["section"].dropna().unique())
     coach_opts = sorted(df_all["agent_id"].dropna().unique())
-    f_sec = st.multiselect("Sections", sec_opts)
-    f_coach = st.multiselect("Coachs", coach_opts)
+    f_sec = st.multiselect("Sections", sec_opts, placeholder="Toutes les sections")
+    f_coach = st.multiselect("Coachs", coach_opts, placeholder="Tous les coachs")
     if df_all["date"].notna().any():
         dmin, dmax = df_all["date"].min().date(), df_all["date"].max().date()
         f_dates = st.date_input("Période", (dmin, dmax), min_value=dmin, max_value=dmax)
@@ -3047,8 +3047,8 @@ def doublons_table(d: pd.DataFrame) -> pd.DataFrame:
     rows = []
     for code, g in dup.groupby("prod_code", sort=True):
         rows.append({
-            "Code planteur": code, "Nom producteur": g["prod_nom"].iloc[0],
-            "Coach(s)": ", ".join(sorted(g["agent_id"].dropna().unique())),
+            "Code producteur": code, "Nom du producteur": g["prod_nom"].iloc[0],
+            "ID coach": ", ".join(sorted(g["agent_id"].dropna().unique())),
             "Nom du coach": ", ".join(sorted(g["agent_nom"].dropna().unique())),
             "Parcelle(s)": ", ".join(sorted(g["plantation"].dropna().unique())),
             "Nb fiches": len(g),
@@ -3063,14 +3063,7 @@ _filtres = " · ".join(x for x in [
     f"coachs : {', '.join(f_coach)}" if f_coach else "",
     (f"période : {f_dates[0]:%d/%m/%Y} – {f_dates[1]:%d/%m/%Y}"
      if isinstance(f_dates, (tuple, list)) and len(f_dates) == 2 else "")] if x) or "toutes les données"
-if page != "Tableau de bord":  # sur le tableau de bord, le bouton est dans la carte « Collecte »
-    _pb = st.columns([3, 1])[1]
-    _pb.download_button("📄 Rapport PDF des indicateurs",
-                        lambda: ecam_pdf(pp, parc, n_saisies, objectif, _filtres, source),
-                        file_name=f"rapport_indicateurs_ECAM_{pd.Timestamp.now(tz='Africa/Abidjan'):%Y-%m-%d}.pdf",
-                        mime="application/pdf", width="stretch", key="pdf_ecam",
-                        help="Rapport synthétique : indicateurs, tableau par coach, refus par coach, swollen shoot par "
-                             "section, fréquence des symptômes. Tient compte des filtres de ⚙ Paramètres.")
+# rapport PDF : carte « Collecte » de l'accueil et page Rapports
 
 if n_extra > 0:
     dbl = doublons_table(df_saisie)
@@ -3241,15 +3234,15 @@ elif page == "Producteurs":
         ref_year = int(df["date"].max().year) if df["date"].notna().any() else 2026
         age = (ref_year - prod["annee"]).dropna()
         bins = pd.cut(age, [0, 30, 40, 50, 60, 120], labels=["< 30", "30-39", "40-49", "50-59", "60 +"], right=False)
-        st.plotly_chart(bar_h(bins.value_counts().sort_index(ascending=False), color=DARK), config=CFG,
+        st.plotly_chart(bar_h(bins.value_counts().sort_index(), color=DARK, sort=False), config=CFG,
                         width="stretch")
     with st.container(key="card_table"):
-        html("<p class='card-title'>🧾 Liste des producteurs</p>"
+        html("<p class='card-title'>Liste des producteurs</p>"
              "<div class='muted'>1 ligne = 1 code producteur (fiches en double fusionnées)</div>")
         t = ecam_producteurs_table(pp, df)
         e1, e2 = st.columns([1, 2])
-        fp_sec = e1.multiselect("Section", sorted(t["Section"].dropna().unique()), key="prod_sec")
-        q = e2.text_input("Rechercher un producteur", placeholder="Nom, code planteur, localité, coach…")
+        fp_sec = e1.multiselect("Section", sorted(t["Section"].dropna().unique()), key="prod_sec", placeholder="Toutes les sections")
+        q = e2.text_input("Rechercher un producteur", placeholder="Nom, code producteur, localité, coach…")
         if fp_sec:
             t = t[t["Section"].isin(fp_sec)]
         if q:
@@ -3257,7 +3250,7 @@ elif page == "Producteurs":
             t = t[m]
         st.dataframe(t, width="stretch", hide_index=True, height=420, column_config={
             "Superficie totale (ha)": st.column_config.NumberColumn(format="%.2f"),
-            "Année naissance": st.column_config.NumberColumn(format="%d"),
+            "Année de naissance": st.column_config.NumberColumn(format="%d"),
         })
         stamp = pd.Timestamp.now().strftime("%Y%m%d")
         d1, d3, d2, _ = st.columns([1, 1.3, 1, 1])
@@ -3281,35 +3274,41 @@ elif page == "Coachs":
     activite = df.groupby(["agent_id", "agent_nom"]).agg(fiches=("prod_code", "size"), derniere=("date", "max"))
     taux = (pp.groupby(["agent_id", "agent_nom"])
             .agg(producteurs=("prod_code", "nunique"),
-                 engagement=("engagement", lambda s: s.astype(float).mean()),
-                 cssvd=("cssvd", lambda s: s.astype(float).mean()),
-                 promesse=("doc_promesse", lambda s: (s == 1).mean()),
-                 gps=("lat", lambda s: s.notna().mean())))
+                 refus=("engagement", lambda x: (x == False).mean() * 100),  # noqa: E712
+                 engagement=("engagement", lambda x: (x == True).mean() * 100),  # noqa: E712
+                 inspection=("doc_fiche", lambda x: (x == 1).mean() * 100),
+                 promesse=("doc_promesse", lambda x: (x == 1).mean() * 100),
+                 cssvd=("cssvd", lambda x: (x == True).sum() / max(x.notna().sum(), 1) * 100),  # noqa: E712
+                 gps=("lat", lambda x: x.notna().mean() * 100)))
     perf = (activite.join(taux, how="outer").reset_index()
-            [["agent_id", "agent_nom", "fiches", "producteurs", "engagement", "cssvd", "promesse", "gps", "derniere"]]
-            .sort_values("fiches", ascending=False))
-    c1, c2 = st.columns([1.2, 1], gap="medium")
+            [["agent_id", "agent_nom", "fiches", "producteurs", "refus", "engagement", "inspection", "promesse",
+              "cssvd", "gps", "derniere"]]
+            .sort_values("producteurs", ascending=False))
+    c1, c2 = st.columns([1, 1.3], gap="medium")
     with c1, st.container(key="card_c_bar"):
-        html("<p class='card-title'>Fiches collectées par coach</p>")
-        st.plotly_chart(bar_h(perf.set_index("agent_id")["fiches"], 340), config=CFG, width="stretch")
+        html("<p class='card-title'>Producteurs enquêtés par coach</p>")
+        st.plotly_chart(bar_h(perf.set_index("agent_id")["producteurs"], 340), config=CFG, width="stretch")
     with c2, st.container(key="card_c_time"):
-        html("<p class='card-title'>Collectes par jour</p>")
-        daily = df.dropna(subset=["date"]).groupby([df["date"].dt.date, "agent_id"]).size().rename("n").reset_index()
+        html("<p class='card-title'>Fiches saisies par jour et par coach</p>")
+        daily = df.dropna(subset=["date"]).groupby([df["date"].dt.normalize(), "agent_id"]).size().rename("n").reset_index()
         fig = px.bar(daily, x="date", y="n", color="agent_id",
-                     color_discrete_sequence=[GREEN, DARK, GREEN_L, GREY, "#7B61FF", "#c9c9c9", "#7a7a7a"])
-        fig.update_layout(showlegend=True, legend=dict(orientation="h", y=-.2, title=None))
-        fig.update_xaxes(title=None)
-        fig.update_yaxes(title=None, gridcolor="rgba(0,0,0,.06)")
-        base_layout(fig, 340).update_layout(showlegend=True)
+                     color_discrete_sequence=["#7B61FF", "#4A7CF7", "#26B5A8", "#FFA24C", "#FF6B81", "#2FA36B",
+                                              "#D6457F", "#FFC93C", "#3D3B8E", "#8A8FA3"])
+        fig.update_traces(marker_cornerradius=4)
+        fig.update_xaxes(title=None, tickformat="%d/%m", dtick=86400000)
+        fig.update_yaxes(title=None, gridcolor="rgba(138,143,163,.15)")
+        base_layout(fig, 340).update_layout(showlegend=True, legend=dict(orientation="h", y=-.18, title=None),
+                                            bargap=.35)
         st.plotly_chart(fig, config=CFG, width="stretch")
     with st.container(key="card_c_table"):
+        html("<p class='card-title'>Indicateurs par coach</p>"
+             "<div class='muted'>Taux calculés sur les producteurs de chaque coach · même ordre que les cartes</div>")
+        pc = lambda lab: st.column_config.ProgressColumn(lab, format="%.0f %%", min_value=0, max_value=100)  # noqa: E731
         st.dataframe(perf, width="stretch", hide_index=True, column_config={
-            "agent_id": "ID", "agent_nom": "Nom",
-            "engagement": st.column_config.ProgressColumn("Engagement", format="percent", min_value=0, max_value=1),
-            "cssvd": st.column_config.ProgressColumn("CSSVD détecté", format="percent", min_value=0, max_value=1),
-            "promesse": st.column_config.ProgressColumn("Promesse de taille", format="percent", min_value=0, max_value=1),
-            "gps": st.column_config.ProgressColumn("GPS renseigné", format="percent", min_value=0, max_value=1),
-            "derniere": st.column_config.DatetimeColumn("Dernière fiche", format="DD/MM HH:mm"),
+            "agent_id": "ID coach", "agent_nom": "Nom du coach", "fiches": "Fiches", "producteurs": "Producteurs",
+            "refus": pc("Refus"), "engagement": pc("Engagement"), "inspection": pc("Inspection CSSVD"),
+            "promesse": pc("Promesse de taille"), "cssvd": pc("Signes CSSVD"), "gps": pc("GPS renseigné"),
+            "derniere": st.column_config.DatetimeColumn("Dernière fiche", format="DD/MM/YYYY HH:mm"),
         })
 
 # ============================================================================
@@ -3328,18 +3327,18 @@ elif page == "Symptômes":
         st.plotly_chart(bar_h(s, 260), config=CFG, width="stretch")
     with st.container(key="dark_s_photos"):
         html("<span style='font-size:1.25rem'>📷 Photos par symptôme</span>"
-             "<div class='t2' style='color:#a8a8a8;font-size:.78rem;margin-bottom:6px'>Cliquez pour ouvrir la galerie</div>")
+             "<div style='color:rgba(255,255,255,.85);font-size:.8rem;margin-bottom:6px'>Cliquez sur un symptôme pour ouvrir ses photos</div>")
         symptom_buttons(cs, "page")
 
     # --- Export de la liste des producteurs avec swollen shoot ---------------
     with st.container(key="card_s_export"):
-        html("<p class='card-title'>🧾 Producteurs avec swollen shoot</p>"
+        html("<p class='card-title'>Producteurs avec swollen shoot</p>"
              "<div class='muted'>1 ligne = 1 parcelle enquêtée avec signes de CSSVD · coach, parcelle, symptômes, GPS, photos</div>")
         tab = cssvd_table(parc)
         e1, e2, e3 = st.columns(3)
-        fs_sec = e1.multiselect("Section", sorted(tab["Section"].dropna().unique()), key="ex_sec")
-        fs_coach = e2.multiselect("Coach", sorted(tab["ID coach"].dropna().unique()), key="ex_coach")
-        fs_sym = e3.multiselect("Symptôme", [v[0] for v in SYMPTOMES.values()], key="ex_sym",
+        fs_sec = e1.multiselect("Section", sorted(tab["Section"].dropna().unique()), key="ex_sec", placeholder="Toutes les sections")
+        fs_coach = e2.multiselect("Coach", sorted(tab["ID coach"].dropna().unique()), key="ex_coach", placeholder="Tous les coachs")
+        fs_sym = e3.multiselect("Symptôme", [v[0] for v in SYMPTOMES.values()], key="ex_sym", placeholder="Tous les symptômes",
                                 help="Parcelles présentant au moins un des symptômes choisis.")
         if fs_sec:
             tab = tab[tab["Section"].isin(fs_sec)]
@@ -3349,9 +3348,9 @@ elif page == "Symptômes":
             tab = tab[(tab[fs_sym] == "Oui").any(axis=1)]
         m1, m2, m3, m4 = st.columns(4)
         m1.metric("Parcelles", len(tab))
-        m2.metric("Producteurs", tab["Code planteur"].nunique())
+        m2.metric("Producteurs", tab["Code producteur"].nunique())
         m3.metric("Coachs", tab["ID coach"].nunique())
-        m4.metric("Superficie totale (ha)", fmt(tab.drop_duplicates("Code planteur")["Superficie totale (ha)"].sum(), 1))
+        m4.metric("Superficie totale (ha)", fmt(tab.drop_duplicates("Code producteur")["Superficie totale (ha)"].sum(), 1))
         # Les liens Kobo ne s'ouvrent pas dans un navigateur sans compte Kobo (« Non trouvé ») :
         # on affiche 📷 dans le tableau, et les photos des lignes cochées juste en dessous (via la clé Kobo / l'archive).
         photo_cols = [c for c in tab if c.startswith("Photo")]
@@ -3368,7 +3367,7 @@ elif page == "Symptômes":
             r = tab.iloc[ridx]
             pics = [(c.split("– ", 1)[-1], r[c]) for c in photo_cols
                     if pd.notna(r[c]) and str(r[c]).startswith("http")]
-            html(f"<p class='card-title' style='margin-top:14px'>📷 {r['Nom producteur']} · {r['Code planteur']} · "
+            html(f"<p class='card-title' style='margin-top:14px'>📷 {r['Nom du producteur']} · {r['Code producteur']} · "
                  f"parcelle {r['Code parcelle']} <span class='muted'>· {r['Symptômes observés']}</span></p>")
             if not pics:
                 st.info("Aucune photo pour cette parcelle.")
@@ -3448,7 +3447,7 @@ elif page == "Rapports":
 
     c1, c2, c3 = st.columns(3, gap="medium")
     with c1, st.container(key="card_r_coop"):
-        html("<p class='card-title'>🏢 Toute la coopérative</p>"
+        html("<p class='card-title'>Toute la coopérative</p>"
              f"<div class='muted'>{len(pp)} producteurs · {df['agent_id'].nunique()} coachs · "
              f"{pp['section'].nunique()} sections</div>")
         st.download_button("📄 Rapport de la coopérative", lambda: ecam_pdf(pp, parc, n_saisies, objectif, _filtres, source),
@@ -3456,7 +3455,7 @@ elif page == "Rapports":
                            type="primary", width="stretch", key="r_coop")
     coachs = (pp.dropna(subset=["agent_id"]).groupby("agent_id")["agent_nom"].last().sort_index())
     with c2, st.container(key="card_r_coach"):
-        html("<p class='card-title'>👤 Par coach (équipe)</p>"
+        html("<p class='card-title'>Par coach (équipe)</p>"
              "<div class='muted'>Ses producteurs, ses chiffres par section et son avancement</div>")
         cid = st.selectbox("Coach", list(coachs.index), format_func=lambda c: f"{c} — {coachs[c]}", key="r_coach_sel",
                            label_visibility="collapsed")
@@ -3473,7 +3472,7 @@ elif page == "Rapports":
             file_name=f"rapports_ECAM_par_coach_{stamp}.zip", mime="application/zip", width="stretch", key="r_coach_zip")
     secs = sorted(pp["section"].dropna().unique())
     with c3, st.container(key="card_r_sec"):
-        html("<p class='card-title'>🗺️ Par section</p>"
+        html("<p class='card-title'>Par section</p>"
              "<div class='muted'>Les coachs de la section, leurs chiffres et l'avancement</div>")
         sec = st.selectbox("Section", secs, key="r_sec_sel", label_visibility="collapsed")
         if sec:
@@ -3487,22 +3486,22 @@ elif page == "Rapports":
             for x in secs}), file_name=f"rapports_ECAM_par_section_{stamp}.zip", mime="application/zip",
             width="stretch", key="r_sec_zip")
     with st.container(key="card_r_apercu"):
-        html("<p class='card-title'>📊 Aperçu : avancement par coach</p>"
+        html("<p class='card-title'>Aperçu : avancement par coach</p>"
              "<div class='muted'>Les mêmes chiffres que dans les rapports PDF</div>")
         g = pp.groupby(["agent_id", "agent_nom"], dropna=False)
         ap = pd.DataFrame({"Producteurs": g.size(),
-                           "Engagés": g["engagement"].apply(lambda x: int((x == True).sum())),  # noqa: E712
                            "Refus": g["engagement"].apply(lambda x: int((x == False).sum())),  # noqa: E712
+                           "Engagés": g["engagement"].apply(lambda x: int((x == True).sum())),  # noqa: E712
                            "Inspections CSSVD": g["doc_fiche"].apply(lambda x: int((x == 1).sum())),
                            "Promesses": g["doc_promesse"].apply(lambda x: int((x == 1).sum())),
                            "Swollen shoot": g["cssvd"].apply(lambda x: int((x == True).sum())),  # noqa: E712
                            "Saint": g["cssvd"].apply(lambda x: int((x == False).sum()))}).reset_index()  # noqa: E712
-        ap["% engagés"] = ap["Engagés"] / ap["Producteurs"].where(ap["Producteurs"] > 0)
+        ap["% engagés"] = ap["Engagés"] / ap["Producteurs"].where(ap["Producteurs"] > 0) * 100
         st.dataframe(ap.sort_values("Producteurs", ascending=False).rename(columns={"agent_id": "ID coach",
                                                                                     "agent_nom": "Nom du coach"}),
                      width="stretch", hide_index=True, column_config={
-                         "% engagés": st.column_config.ProgressColumn("% engagés", format="percent", min_value=0,
-                                                                     max_value=1)})
+                         "% engagés": st.column_config.ProgressColumn("% engagés", format="%.0f %%", min_value=0,
+                                                                     max_value=100)})
 
 # ============================================================================
 # PAGE : Données
