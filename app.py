@@ -27,11 +27,11 @@ GREEN_L = "#A79BF2"
 DARK = "#3D3B8E"     # indigo profond
 GREY = "#C9CBD9"
 G1 = "#5B49D6"
-AMBER = "#FFA24C"
-RED = "#FF6B81"
-BLUE = "#4A7CF7"
-YELLOW = "#FFC93C"
-TEAL = "#26B5A8"
+AMBER = "#4A3BB5"  # (ex-orange) violet foncé
+RED = "#FF9F43"    # orange : attention
+BLUE = "#8C7EF0"
+YELLOW = "#DAD4FB"
+TEAL = "#A99CF5"
 FONT = "Nunito, sans-serif"
 
 MOIS = ["Janvier", "Février", "Mars", "Avril", "Mai", "Juin", "Juillet", "Août",
@@ -411,8 +411,8 @@ THEME_CSS = """
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap');
 :root { --ink:#2D2F48; --muted:#8A8FA3; --line:rgba(45,47,72,.08); --soft:#F4F3FD; --hero:#5B49D6; --hero2:#8A7BFF;
-        --g1:#6C5DD3; --g2:#8C7EF0; --g3:#C5BEFA; --amber:#FFA24C; --red:#FF6B81; --blue:#4A7CF7; --yellow:#FFC93C;
-        --teal:#26B5A8; --green:#2FA36B;
+        --g1:#6C5DD3; --g2:#8C7EF0; --g3:#C5BEFA; --amber:#4A3BB5; --red:#FF9F43; --blue:#8C7EF0; --yellow:#DAD4FB;
+        --teal:#A99CF5; --green:#6C5DD3;
         --bg:#F4F5FA; --bg2:#F4F5FA; --card:#FFFFFF; --card-solid:#FFFFFF; --btn:#FFFFFF;
         --accent:#6C5DD3; --warn-ink:#9A5B00;
         --shadow:0 4px 24px rgba(31,35,85,.06); }
@@ -486,12 +486,12 @@ html, body, .stApp, [class*="css"], button, input, textarea, h1, h2, h3, h4 { fo
 .kpis .kpi { border:none; border-radius:18px; padding:16px 16px 14px; color:#fff; backdrop-filter:none;
   background:linear-gradient(135deg,var(--c1),var(--c2)); box-shadow:0 14px 26px -14px var(--sh); }
 .kpis .kpi.c-purple { --c1:#A895FF; --c2:#6C5DD3; --sh:rgba(108,93,211,.7); }
-.kpis .kpi.c-blue   { --c1:#5E95FF; --c2:#3D5AFE; --sh:rgba(61,90,254,.6); }
-.kpis .kpi.c-coral  { --c1:#FF9C8F; --c2:#F45B69; --sh:rgba(244,91,105,.6); }
-.kpis .kpi.c-orange { --c1:#FFC77D; --c2:#FF8C42; --sh:rgba(255,140,66,.6); }
-.kpis .kpi.c-teal   { --c1:#55D6C8; --c2:#1FA59A; --sh:rgba(31,165,154,.55); }
-.kpis .kpi.c-green  { --c1:#74D9A4; --c2:#2FA36B; --sh:rgba(47,163,107,.55); }
-.kpis .kpi.c-pink   { --c1:#FF9BC9; --c2:#D6457F; --sh:rgba(214,69,127,.55); }
+.kpis .kpi.c-blue   { --c1:#B9AEFF; --c2:#8C7EF0; --sh:rgba(140,126,240,.6); }
+.kpis .kpi.c-coral  { --c1:#FFC27A; --c2:#FF8C42; --sh:rgba(255,140,66,.6); }
+.kpis .kpi.c-orange { --c1:#9A8CFF; --c2:#4A3BB5; --sh:rgba(74,59,181,.6); }
+.kpis .kpi.c-teal   { --c1:#C3B9FF; --c2:#7B6CE8; --sh:rgba(123,108,232,.55); }
+.kpis .kpi.c-green  { --c1:#8F7DFF; --c2:#3D2FA0; --sh:rgba(61,47,160,.6); }
+.kpis .kpi.c-pink   { --c1:#B9AEFF; --c2:#6C5DD3; --sh:rgba(108,93,211,.55); }
 .kpis .kpi .top { display:flex; align-items:center; gap:12px; }
 .kpis .kpi .ic { width:44px; height:44px; flex:none; border-radius:50%; background:rgba(255,255,255,.24);
   display:grid; place-items:center; font-size:20px; }
@@ -528,8 +528,9 @@ html, body, .stApp, [class*="css"], button, input, textarea, h1, h2, h3, h4 { fo
 .otbl td.b { font-weight:800; }
 .otbl tr:last-child td { border-bottom:none; }
 .pill2 { display:inline-block; min-width:70px; text-align:center; padding:4px 10px; border-radius:8px; font-size:.74rem; font-weight:800; color:#fff; }
-.pl-violet { background:#7B61FF; } .pl-coral { background:#FF6B81; } .pl-orange { background:#FFA24C; }
-.pl-green { background:#2FA36B; } .pl-teal { background:#26B5A8; } .pl-grey { background:#C9CBD9; color:#4A4D63; }
+.pl-violet { background:#6C5DD3; } .pl-coral { background:#FF9F43; } .pl-orange { background:#FF9F43; }
+.pl-deep { background:#4A3BB5; }
+.pl-green { background:#EEEAFE; color:#5B49D6; } .pl-teal { background:#8C7EF0; } .pl-grey { background:#C9CBD9; color:#4A4D63; }
 .tbl-foot { display:flex; justify-content:space-between; align-items:center; font-size:.78rem; color:var(--muted); font-weight:700; margin-top:8px; }
 .st-key-ov_freq [data-testid="stButtonGroup"], .st-key-dash_pg [data-testid="stButtonGroup"] { background:transparent !important; box-shadow:none !important; border:none !important; }
 .st-key-dash_pg { display:flex; justify-content:flex-end; }
@@ -537,18 +538,18 @@ html, body, .stApp, [class*="css"], button, input, textarea, h1, h2, h3, h4 { fo
 .st-key-ov_freq button, .st-key-dash_pg button { min-height:28px !important; padding:2px 10px !important; border-radius:8px !important; background:transparent !important; box-shadow:none !important; }
 .st-key-ov_freq button p, .st-key-dash_pg button p { font-size:.78rem !important; color:var(--muted) !important; font-weight:700 !important; }
 .st-key-ov_freq button[aria-checked="true"] p { color:var(--accent) !important; }
-.st-key-dash_pg button[aria-checked="true"] { background:#FF6B81 !important; }
+.st-key-dash_pg button[aria-checked="true"] { background:#6C5DD3 !important; }
 .st-key-dash_pg button[aria-checked="true"] p { color:#fff !important; }
 
 /* ---- mode sombre ---- */
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
   --ink:#ECEDF7; --muted:#9A9EB8; --line:rgba(236,237,247,.08); --soft:#2A2B45; --bg:#16172A; --bg2:#16172A;
   --card:#22233A; --card-solid:#22233A; --btn:#2A2B45; --accent:#A79BF2; --warn-ink:#FFC98A;
-  --shadow:0 4px 24px rgba(0,0,0,.35); --hero:#6C5DD3; --hero2:#9A8CFF; --g1:#A79BF2; --g2:#8C7EF0; --g3:#4E4690; --amber:#FFB566; --red:#FF8296; }
+  --shadow:0 4px 24px rgba(0,0,0,.35); --hero:#6C5DD3; --hero2:#9A8CFF; --g1:#A79BF2; --g2:#8C7EF0; --g3:#4E4690; --amber:#FFB566; --red:#FFB566; }
   :root:not([data-theme="light"]) .st-key-card_doublons { background:#33291D !important; } }
 :root[data-theme="dark"] { --ink:#ECEDF7; --muted:#9A9EB8; --line:rgba(236,237,247,.08); --soft:#2A2B45; --bg:#16172A;
   --bg2:#16172A; --card:#22233A; --card-solid:#22233A; --btn:#2A2B45; --accent:#A79BF2; --warn-ink:#FFC98A;
-  --shadow:0 4px 24px rgba(0,0,0,.35); --hero:#6C5DD3; --hero2:#9A8CFF; --g1:#A79BF2; --g2:#8C7EF0; --g3:#4E4690; --amber:#FFB566; --red:#FF8296; }
+  --shadow:0 4px 24px rgba(0,0,0,.35); --hero:#6C5DD3; --hero2:#9A8CFF; --g1:#A79BF2; --g2:#8C7EF0; --g3:#4E4690; --amber:#FFB566; --red:#FFB566; }
 :root[data-theme="dark"] .st-key-card_doublons { background:#33291D !important; }
 
 /* ---- tablette / téléphone ---- */
@@ -625,7 +626,7 @@ def area_chart(df: pd.DataFrame, freq: str) -> go.Figure:
         fiches=("prod_code", "size"), eng=("engagement", lambda x: int((x == True).sum())))  # noqa: E712
     fig = go.Figure()
     for col, name, color, fill in (("fiches", "Fiches", "#7B61FF", "rgba(123,97,255,.22)"),
-                                   ("eng", "Engagés", "#FFA24C", "rgba(255,162,76,.22)")):
+                                   ("eng", "Engagés", "#4A3BB5", "rgba(74,59,181,.22)")):
         fig.add_scatter(x=g.index, y=g[col], name=name, mode="lines+markers", line=dict(color=color, width=3, shape="spline"),
                         marker=dict(size=7, color=color, line=dict(width=2, color="white")), fill="tozeroy",
                         fillcolor=fill, hovertemplate="%{x|%d/%m}<br>%{y} " + name.lower() + "<extra></extra>")
@@ -1947,7 +1948,7 @@ def ring_chart(rate: float, label: str) -> go.Figure:
     fig = go.Figure(go.Pie(values=[r, 1 - r], hole=.8, sort=False, direction="clockwise",
                            marker=dict(colors=[GREEN, "rgba(127,127,127,.18)"]), textinfo="none", hoverinfo="skip"))
     fig.add_annotation(text=f"<span style='font-size:40px'>{r * 100:.0f}%</span><br>"
-                            f"<span style='font-size:12px;color:#6a7b69'>{label}</span>",
+                            f"<span style='font-size:12px;color:#8A8FA3'>{label}</span>",
                        showarrow=False, font=dict(family=FONT, color="#6C5DD3"))  # lisible en mode clair et sombre
     return base_layout(fig, 200)
 
@@ -2401,20 +2402,20 @@ def render_upas(page: str, pop) -> None:
                                    mime="application/pdf", type="primary", key="ov_pdf_upas", width="stretch")
             with c_r:
                 html("<div class='legend'><span><i style='background:#7B61FF'></i>Engagements</span>"
-                     "<span><i style='background:#26B5A8'></i>Inspections</span>"
-                     "<span><i style='background:#FFA24C'></i>Promesses</span></div>")
+                     "<span><i style='background:#A99CF5'></i>Inspections</span>"
+                     "<span><i style='background:#4A3BB5'></i>Promesses</span></div>")
                 st.plotly_chart(area_series([("Engagements", eng["date"], "#7B61FF", "rgba(123,97,255,.20)"),
-                                             ("Inspections", insp["date"], "#26B5A8", "rgba(38,181,168,.18)"),
-                                             ("Promesses", prom["date"], "#FFA24C", "rgba(255,162,76,.20)")], freq),
+                                             ("Inspections", insp["date"], "#A99CF5", "rgba(169,156,245,.18)"),
+                                             ("Promesses", prom["date"], "#4A3BB5", "rgba(74,59,181,.20)")], freq),
                                 config=CFG, width="stretch")
-            html(mini_stats([("🗺️", "#4A7CF7", "Sections", fmt(n_sec)),
-                             ("🏘️", "#FF6B81", "Localités", fmt(n_loc)),
-                             ("🌳", "#7B61FF", "Hectares", fmt(hectares)),
-                             ("✂️", "#FFA24C", "À tailler", f"{fmt(prom['sup_tailler'].sum())} ha")]))
+            html(mini_stats([("🗺️", "#4A3BB5", "Sections", fmt(n_sec)),
+                             ("🏘️", "#6C5DD3", "Localités", fmt(n_loc)),
+                             ("🌳", "#8C7EF0", "Hectares", fmt(hectares)),
+                             ("✂️", "#A99CF5", "À tailler", f"{fmt(prom['sup_tailler'].sum())} ha")]))
 
-        etapes = [("✅ Parcours complet", "Complet", "#7B61FF"), ("🔍 Inspecté — promesse à faire", "Promesse à faire", "#26B5A8"),
-                  ("📝 Engagé — inspection à faire", "Inspection à faire", "#FFC93C"),
-                  ("⚠ Promesse sans inspection", "Promesse sans inspection", "#FF6B81")]
+        etapes = [("✅ Parcours complet", "Complet", "#7B61FF"), ("🔍 Inspecté — promesse à faire", "Promesse à faire", "#A99CF5"),
+                  ("📝 Engagé — inspection à faire", "Inspection à faire", "#DAD4FB"),
+                  ("⚠ Promesse sans inspection", "Promesse sans inspection", "#FF9F43")]
         vals = [int((suivi["etape"] == e).sum()) if n_suivis else 0 for e, _, _ in etapes]
         with r1b, st.container(key="card_analytics"):
             html("<div style='display:flex;justify-content:space-between;align-items:center'>"
@@ -2432,15 +2433,15 @@ def render_upas(page: str, pop) -> None:
                         ((eng, "eng"), (insp, "insp"), (prom, "prom")) if not t.empty])
         ev["quand"] = ev["synchro"].fillna(ev["date"])
         ev = ev.dropna(subset=["quand"]).sort_values("quand", ascending=False)
-        kinds = {"eng": ("🤝", "#7B61FF", "Engagement du ménage"), "insp": ("🔍", "#26B5A8", "Inspection CSSVD"),
-                 "prom": ("✂️", "#FFA24C", "Promesse de taille")}
+        kinds = {"eng": ("🤝", "#7B61FF", "Engagement du ménage"), "insp": ("🔍", "#A99CF5", "Inspection CSSVD"),
+                 "prom": ("✂️", "#4A3BB5", "Promesse de taille")}
         with r2a, st.container(key="card_recent"):
             html("<p class='card-title' style='margin:0'>Activités récentes</p>")
             rows = []
             for r in ev.head(5).itertuples():
                 ic, col, tt = kinds[r.kind]
                 if r.kind == "insp" and insp.loc[insp["code"] == r.code, "signes"].eq(True).any():
-                    ic, col, tt = "🦠", "#FF6B81", "Inspection : signes de CSSVD"
+                    ic, col, tt = "🦠", "#FF9F43", "Inspection : signes de CSSVD"
                 who = " · ".join(str(x) for x in (r.code, r.section) if pd.notna(x))
                 rows.append(f"<div class='tl-row'><div class='when'>{time_ago(r.quand)}</div>"
                             f"<div class='ci' style='background:{col}'>{ic}</div>"
@@ -2480,7 +2481,7 @@ def render_upas(page: str, pop) -> None:
                 f"<tr><td class='b'>{r.code}</td><td>{r.section if pd.notna(r.section) else ''}</td>"
                 f"<td>{r.localite if pd.notna(r.localite) else ''}</td>"
                 f"<td>{pl(r.engage, 'Engagé', 'pl-violet')}</td><td>{pl(r.inspecte, 'Inspecté', 'pl-teal')}</td>"
-                f"<td>{pl(r.promesse, 'Promesse', 'pl-orange')}</td><td>{sig(r.signes)}</td></tr>"
+                f"<td>{pl(r.promesse, 'Promesse', 'pl-deep')}</td><td>{sig(r.signes)}</td></tr>"
                 for r in view.itertuples()) if n_suivis else ""
             html("<table class='otbl'><thead><tr><th>Code</th><th>Section</th><th>Localité</th><th>Engagement</th>"
                  f"<th>Inspection</th><th>Promesse</th><th>CSSVD</th></tr></thead><tbody>{body}</tbody></table>"
@@ -2531,8 +2532,8 @@ def render_upas(page: str, pop) -> None:
         with c1, st.container(key="card_u_etape"):
             html("<p class='card-title'>Où en sont les producteurs ?</p>")
             if n_suivis:
-                etapes = {"📝 Engagé — inspection à faire": "#FFC93C", "🔍 Inspecté — promesse à faire": "#26B5A8",
-                          "✅ Parcours complet": "#7B61FF", "⚠ Promesse sans inspection": "#FF6B81"}
+                etapes = {"📝 Engagé — inspection à faire": "#DAD4FB", "🔍 Inspecté — promesse à faire": "#A99CF5",
+                          "✅ Parcours complet": "#7B61FF", "⚠ Promesse sans inspection": "#FF9F43"}
                 vc = suivi["etape"].value_counts().reindex(list(etapes)).fillna(0).astype(int)
                 st.plotly_chart(bar_h(vc, 260, sort=False, colors=list(etapes.values())), config=CFG, width="stretch")
         with c2, st.container(key="card_u_sec"):
@@ -2683,9 +2684,9 @@ def render_upas(page: str, pop) -> None:
             if g.empty:
                 st.info("Aucune position GPS dans les données filtrées.")
             else:
-                colors = {"✅ Parcours complet": "#c9a227", "⚠ Promesse sans inspection": "#d9534f",
-                          "🔍 Inspecté — promesse à faire": GREEN, "📝 Engagé — inspection à faire": GREY,
-                          "Autre": "#7a7a7a"}
+                colors = {"✅ Parcours complet": "#4A3BB5", "⚠ Promesse sans inspection": "#FF9F43",
+                          "🔍 Inspecté — promesse à faire": "#A99CF5", "📝 Engagé — inspection à faire": GREY,
+                          "Autre": "#9A9DB0"}
                 fig = px.scatter_map(g, lat="lat", lon="lon", color="etape", zoom=10, color_discrete_map=colors,
                                      hover_name="code", hover_data={"section": True, "localite": True,
                                                                     "lat": False, "lon": False},
@@ -3125,13 +3126,13 @@ if page == "Tableau de bord":
                                mime="application/pdf", type="primary", key="ov_pdf", width="stretch")
         with c_r:
             html("<div class='legend'><span><i style='background:#7B61FF'></i>Fiches</span>"
-                 "<span><i style='background:#FFA24C'></i>Engagés</span></div>")
+                 "<span><i style='background:#4A3BB5'></i>Engagés</span></div>")
             st.plotly_chart(area_chart(df, freq), config=CFG, width="stretch")
         n_gps = int(pp["lat"].notna().sum())
-        html(mini_stats([("🧑‍🌾", "#FF6B81", "Coachs actifs", fmt(n_coach)),
-                         ("🌳", "#7B61FF", "Hectares", fmt(hectares)),
-                         ("🗺️", "#4A7CF7", "Sections", fmt(pp["section"].nunique())),
-                         ("📍", "#26B5A8", "Parcelles GPS", f"{n_gps} · {pct(r_gps)}")]))
+        html(mini_stats([("🧑‍🌾", "#4A3BB5", "Coachs actifs", fmt(n_coach)),
+                         ("🌳", "#6C5DD3", "Hectares", fmt(hectares)),
+                         ("🗺️", "#8C7EF0", "Sections", fmt(pp["section"].nunique())),
+                         ("📍", "#A99CF5", "Parcelles GPS", f"{n_gps} · {pct(r_gps)}")]))
 
     n_oui = int((pp["engagement"] == True).sum())  # noqa: E712
     n_non = int((pp["engagement"] == False).sum())  # noqa: E712
@@ -3139,11 +3140,11 @@ if page == "Tableau de bord":
     with r1b, st.container(key="card_analytics"):
         html("<div style='display:flex;justify-content:space-between;align-items:center'>"
              "<p class='card-title' style='margin:0'>Analyse</p><span class='muted'>Engagement du ménage</span></div>")
-        st.plotly_chart(donut_chart([n_oui, n_non, n_nr], ["#7B61FF", "#FF6B81", "#FFC93C"], pct(r_eng), "engagés"),
+        st.plotly_chart(donut_chart([n_oui, n_non, n_nr], ["#7B61FF", "#FF9F43", "#DAD4FB"], pct(r_eng), "engagés"),
                         config=CFG, width="stretch")
         html(f"<div class='legend' style='justify-content:center'><span><i style='background:#7B61FF'></i>Engagés · {n_oui}</span>"
-             f"<span><i style='background:#FF6B81'></i>Refus · {n_non}</span>"
-             + (f"<span><i style='background:#FFC93C'></i>Non renseigné · {n_nr}</span>" if n_nr else "") + "</div>")
+             f"<span><i style='background:#FF9F43'></i>Refus · {n_non}</span>"
+             + (f"<span><i style='background:#DAD4FB'></i>Non renseigné · {n_nr}</span>" if n_nr else "") + "</div>")
 
     # --- ligne 2 : activités récentes + derniers producteurs --------------------
     r2a, r2b = st.columns([1, 2.1], gap="medium")
@@ -3153,13 +3154,13 @@ if page == "Tableau de bord":
         rows = []
         for r in last.head(5).itertuples():
             if r.cssvd == True:  # noqa: E712
-                ic, col, tt = "🦠", "#FFA24C", "Signes de CSSVD"
+                ic, col, tt = "🦠", "#FF9F43", "Signes de CSSVD"
             elif r.engagement == False:  # noqa: E712
-                ic, col, tt = "✋", "#FF6B81", "Refus d'engagement"
+                ic, col, tt = "✋", "#FF9F43", "Refus d'engagement"
             elif r.engagement == True:  # noqa: E712
                 ic, col, tt = "🤝", "#7B61FF", "Ménage engagé"
             else:
-                ic, col, tt = "📝", "#4A7CF7", "Fiche saisie"
+                ic, col, tt = "📝", "#8C7EF0", "Fiche saisie"
             who = " · ".join(str(x) for x in (r.agent_id, str(r.prod_nom).title() if pd.notna(r.prod_nom) else None)
                              if x not in (None, "") and pd.notna(x))
             rows.append(f"<div class='tl-row'><div class='when'>{time_ago(r.date)}</div>"
@@ -3306,8 +3307,8 @@ elif page == "Coachs":
         html("<p class='card-title'>Fiches saisies par jour et par coach</p>")
         daily = df.dropna(subset=["date"]).groupby([df["date"].dt.normalize(), "agent_id"]).size().rename("n").reset_index()
         fig = px.bar(daily, x="date", y="n", color="agent_id",
-                     color_discrete_sequence=["#7B61FF", "#4A7CF7", "#26B5A8", "#FFA24C", "#FF6B81", "#2FA36B",
-                                              "#D6457F", "#FFC93C", "#3D3B8E", "#8A8FA3"])
+                     color_discrete_sequence=["#3D2FA0", "#4A3BB5", "#5B49D6", "#6C5DD3", "#7B6CE8", "#8C7EF0",
+                                              "#A99CF5", "#C3B9FF", "#DAD4FB", "#9A9DB0"])
         fig.update_traces(marker_cornerradius=4)
         fig.update_xaxes(title=None, tickformat="%d/%m", dtick=86400000)
         fig.update_yaxes(title=None, gridcolor="rgba(138,143,163,.15)")
@@ -3439,7 +3440,7 @@ elif page == "Carte":
                 g, lat="lat", lon="lon", color="Statut", size="sup", size_max=18, zoom=10,
                 hover_name="prod_nom", hover_data={"prod_code": True, "section": True, "agent_id": True,
                                                    "sup_tot": ":.2f", "lat": False, "lon": False, "sup": False},
-                color_discrete_map={"CSSVD détecté": "#d9534f", "Saint": GREEN, "Non renseigné": GREY},
+                color_discrete_map={"CSSVD détecté": "#FF9F43", "Saint": GREEN, "Non renseigné": GREY},
                 map_style="open-street-map")
             fig.update_layout(height=600, margin=dict(l=0, r=0, t=0, b=0), paper_bgcolor="rgba(0,0,0,0)",
                               legend=dict(orientation="h", y=1.02, x=0, bgcolor="rgba(255,255,255,.7)"),
