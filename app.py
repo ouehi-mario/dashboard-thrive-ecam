@@ -1944,11 +1944,14 @@ def ring_chart(rate: float, label: str) -> go.Figure:
     return base_layout(fig, 200)
 
 
-def bar_h(series: pd.Series, h: int = 300, color: str = GREEN, sort: bool = True) -> go.Figure:
-    """Barres horizontales ; sort=False garde l'ordre donné (classes d'âge…), la 1re catégorie en haut."""
+def bar_h(series: pd.Series, h: int = 300, color: str = GREEN, sort: bool = True,
+          colors: list | None = None) -> go.Figure:
+    """Barres horizontales ; sort=False garde l'ordre donné (classes d'âge, étapes…), la 1re catégorie en haut ;
+    colors : une couleur par catégorie (dans l'ordre donné)."""
     s = series.sort_values() if sort else series.iloc[::-1]
+    col = list(reversed(colors)) if colors and not sort else color
     fig = go.Figure(go.Bar(x=s.values, y=s.index.astype(str), orientation="h",
-                           marker=dict(color=color, cornerradius=6), text=s.values, textposition="outside"))
+                           marker=dict(color=col, cornerradius=6), text=s.values, textposition="outside"))
     fig.update_traces(cliponaxis=False)  # la valeur au bout de la barre n'est jamais coupée
     fig.update_xaxes(visible=False, range=[0, (float(s.max()) if len(s) else 1) * 1.15])
     fig.update_yaxes(showgrid=False)
@@ -2520,7 +2523,10 @@ def render_upas(page: str, pop) -> None:
         with c1, st.container(key="card_u_etape"):
             html("<p class='card-title'>Où en sont les producteurs ?</p>")
             if n_suivis:
-                st.plotly_chart(bar_h(suivi["etape"].value_counts(), 260), config=CFG, width="stretch")
+                etapes = {"📝 Engagé — inspection à faire": "#FFC93C", "🔍 Inspecté — promesse à faire": "#26B5A8",
+                          "✅ Parcours complet": "#7B61FF", "⚠ Promesse sans inspection": "#FF6B81"}
+                vc = suivi["etape"].value_counts().reindex(list(etapes)).fillna(0).astype(int)
+                st.plotly_chart(bar_h(vc, 260, sort=False, colors=list(etapes.values())), config=CFG, width="stretch")
         with c2, st.container(key="card_u_sec"):
             html("<p class='card-title'>Avancement par section</p>")
             if n_suivis:
@@ -2533,13 +2539,13 @@ def render_upas(page: str, pop) -> None:
             q = e2.text_input("Rechercher", placeholder="Code producteur, localité…", key="u_q")
             t = pd.DataFrame({
                 "Code producteur": suivi["code"], "Section": suivi["section"], "Localité": suivi["localite"],
-                "Étape": suivi["etape"], "Type de ménage": suivi["menage"],
-                "Superficie (ha)": suivi["superficie"].round(2),
+                "Étape": suivi["etape"],
                 "Engagé le": suivi["date_eng"].dt.strftime("%d/%m/%Y"),
                 "Inspecté le": suivi["date_insp"].dt.strftime("%d/%m/%Y"),
-                "Signes CSSVD": suivi["signes"].map({True: "Oui", False: "Non"}),
                 "Promesse le": suivi["date_prom"].dt.strftime("%d/%m/%Y"),
+                "Signes CSSVD": suivi["signes"].map({True: "Oui", False: "Non"}),
                 "Période de taille": suivi["periode"].map(lambda p: periode_label(p) if pd.notna(p) else pd.NA),
+                "Superficie (ha)": suivi["superficie"].round(2), "Type de ménage": suivi["menage"],
                 "Latitude": suivi["lat"], "Longitude": suivi["lon"],
             }) if n_suivis else pd.DataFrame()
             if f_et:
@@ -2573,7 +2579,7 @@ def render_upas(page: str, pop) -> None:
             html("<p class='card-title'>Âge moyen des cacaoyers</p>")
             bins = pd.cut(insp["age"], [0, 10, 20, 30, 40, 200], labels=["< 10 ans", "10-19", "20-29", "30-39", "40 ans +"],
                           right=False)
-            st.plotly_chart(bar_h(bins.value_counts().sort_index(ascending=False), 260, DARK), config=CFG, width="stretch")
+            st.plotly_chart(bar_h(bins.value_counts().sort_index(), 260, sort=False), config=CFG, width="stretch")
             html(f"<div class='muted' style='text-align:center'>Moyenne : <b>{insp['age'].mean():.0f} ans</b></div>")
         with c3, st.container(key="card_i_conn"):
             html("<p class='card-title'>Connaissances & décisions</p>")
@@ -2594,16 +2600,16 @@ def render_upas(page: str, pop) -> None:
             st.plotly_chart(bar_h(split_counts(insp["etat"]), 320), config=CFG, width="stretch")
         with c5, st.container(key="card_i_agro"):
             html("<p class='card-title'>Pratiques d'agroforesterie</p>")
-            st.plotly_chart(bar_h(split_counts(insp["agrofo"]), 320, "#7B61FF"), config=CFG, width="stretch")
+            st.plotly_chart(bar_h(split_counts(insp["agrofo"]), 320), config=CFG, width="stretch")
         c6, c7 = st.columns(2, gap="medium")
         with c6, st.container(key="card_i_var"):
             html("<p class='card-title'>Variétés cultivées</p>")
-            st.plotly_chart(bar_h(split_counts(insp["varietes"]), 200, GREEN_L), config=CFG, width="stretch")
+            st.plotly_chart(bar_h(split_counts(insp["varietes"]), 200), config=CFG, width="stretch")
         with c7, st.container(key="card_i_dens"):
             html("<p class='card-title'>Densité de plantation</p>")
-            st.plotly_chart(bar_h(insp["densite"].value_counts(), 200, DARK), config=CFG, width="stretch")
+            st.plotly_chart(bar_h(insp["densite"].value_counts(), 200), config=CFG, width="stretch")
         with st.container(key="card_i_signes"):
-            html("<p class='card-title'>⚠ Parcelles avec signes de CSSVD</p>")
+            html("<p class='card-title'>Parcelles avec signes de CSSVD</p>")
             sig = insp[insp["signes"] == True]  # noqa: E712
             if sig.empty:
                 st.success(f"Aucun des {ins_ok} producteurs inspectés ne présente de signes de CSSVD.")
@@ -2630,7 +2636,7 @@ def render_upas(page: str, pop) -> None:
             html("<p class='card-title'>Période de taille souhaitée</p>")
             per = prom["periode"].value_counts().sort_index()
             per.index = [periode_label(p) for p in per.index]
-            st.plotly_chart(bar_h(per[::-1], 240), config=CFG, width="stretch")
+            st.plotly_chart(bar_h(per, 240, sort=False), config=CFG, width="stretch")
         with c2, st.container(key="card_p_insp"):
             html("<p class='card-title'>Inspection CSSVD réalisée</p>")
             st.plotly_chart(ring_chart(prom["code"].isin(set(insp["code"].dropna())).mean(), "des promesses"),
@@ -3234,7 +3240,7 @@ elif page == "Producteurs":
         ref_year = int(df["date"].max().year) if df["date"].notna().any() else 2026
         age = (ref_year - prod["annee"]).dropna()
         bins = pd.cut(age, [0, 30, 40, 50, 60, 120], labels=["< 30", "30-39", "40-49", "50-59", "60 +"], right=False)
-        st.plotly_chart(bar_h(bins.value_counts().sort_index(), color=DARK, sort=False), config=CFG,
+        st.plotly_chart(bar_h(bins.value_counts().sort_index(), sort=False), config=CFG,
                         width="stretch")
     with st.container(key="card_table"):
         html("<p class='card-title'>Liste des producteurs</p>"
