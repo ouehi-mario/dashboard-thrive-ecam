@@ -738,7 +738,7 @@ SPEC = {
     "submission": ("_submission_time", False),
     "agent_id": ("agent/id de l'agent", False),
     "agent_nom": ("agent/nom_agent", False),
-    "prod_code": ("producteur/code producteur", False),
+    "prod_code": ("producteur/code planteur", False),
     "prod_nom": ("producteur/nom_prod", False),
     "genre": ("producteur/genre", False),
     "section": ("producteur/section_prod", False),
