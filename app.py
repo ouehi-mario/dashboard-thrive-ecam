@@ -22,14 +22,17 @@ import streamlit as st
 
 st.set_page_config(page_title="Ecam Track · CSSVD", page_icon="🌿", layout="wide")
 
-GREEN = "#5aa55a"
-GREEN_L = "#9fd19c"
-DARK = "#1d3622"  # vert profond (remplace le noir)
-GREY = "#b9c4b6"
-G1 = "#2e7d32"
-AMBER = "#e3a33b"
-RED = "#d0564f"
-FONT = "Outfit, sans-serif"
+GREEN = "#6C5DD3"    # couleur principale (violet) — nom conservé pour le reste du code
+GREEN_L = "#A79BF2"
+DARK = "#3D3B8E"     # indigo profond
+GREY = "#C9CBD9"
+G1 = "#5B49D6"
+AMBER = "#FFA24C"
+RED = "#FF6B81"
+BLUE = "#4A7CF7"
+YELLOW = "#FFC93C"
+TEAL = "#26B5A8"
+FONT = "Nunito, sans-serif"
 
 MOIS = ["Janvier", "Février", "Mars", "Avril", "Mai", "Juin", "Juillet", "Août",
         "Septembre", "Octobre", "Novembre", "Décembre"]
@@ -400,6 +403,224 @@ THEME_TOGGLE = """
 """
 
 
+# ----------------------------------------------------------------------------
+# Thème « Admin dashboard » : fond gris clair, cartes blanches, barre latérale violette, cartes en dégradé
+# (chargé après CSS : il remplace couleurs, police et composants)
+# ----------------------------------------------------------------------------
+THEME_CSS = """
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap');
+:root { --ink:#2D2F48; --muted:#8A8FA3; --line:rgba(45,47,72,.08); --soft:#F4F3FD; --hero:#5B49D6; --hero2:#8A7BFF;
+        --g1:#6C5DD3; --g2:#8C7EF0; --g3:#C5BEFA; --amber:#FFA24C; --red:#FF6B81; --blue:#4A7CF7; --yellow:#FFC93C;
+        --teal:#26B5A8; --green:#2FA36B;
+        --bg:#F4F5FA; --bg2:#F4F5FA; --card:#FFFFFF; --card-solid:#FFFFFF; --btn:#FFFFFF;
+        --accent:#6C5DD3; --warn-ink:#9A5B00;
+        --shadow:0 4px 24px rgba(31,35,85,.06); }
+html, body, .stApp, [class*="css"], button, input, textarea, h1, h2, h3, h4 { font-family:'Nunito', sans-serif !important; }
+.stApp { background:var(--bg) !important; background-image:none !important; }
+.block-container { max-width:1500px; padding:1.2rem 1.6rem 2.4rem 128px !important; }
+
+/* ---- barre latérale violette (icônes) ---- */
+.st-key-sidenav { position:fixed; left:16px; top:16px; bottom:16px; width:92px; z-index:999990; border-radius:24px;
+  background:linear-gradient(180deg,#8F7DFF 0%,#6C5DD3 55%,#5644C8 100%); padding:16px 8px 12px;
+  box-shadow:0 18px 40px -12px rgba(91,73,214,.55); overflow-y:auto; scrollbar-width:none; gap:10px !important; }
+.st-key-sidenav::-webkit-scrollbar { display:none; }
+.st-key-sidenav .sn-logo { width:54px; height:54px; margin:0 auto 6px; border-radius:18px; background:rgba(255,255,255,.18);
+  display:grid; place-items:center; font-size:26px; }
+.st-key-sidenav [data-testid="stButtonGroup"] { display:flex !important; flex-direction:column !important; gap:6px;
+  background:transparent !important; border:none !important; box-shadow:none !important; padding:0 !important; width:100%; }
+.st-key-sidenav [data-testid="stButtonGroup"] > div { display:flex !important; flex-direction:column !important; gap:6px; width:100%; }
+.st-key-sidenav button { width:100% !important; min-height:58px; border-radius:16px !important; border:none !important;
+  background:transparent !important; padding:6px 2px !important; box-shadow:none !important; transform:none !important; }
+.st-key-sidenav button > div, .st-key-sidenav button div { flex-direction:column !important; gap:3px !important; align-items:center !important; justify-content:center !important; }
+.st-key-sidenav button [data-testid="stMarkdownContainer"] { width:100%; }
+.st-key-sidenav button span[data-has-shortcut] { display:flex !important; flex-direction:column !important; align-items:center !important; gap:4px !important; }
+.st-key-sidenav button p { color:rgba(255,255,255,.78) !important; font-size:.62rem !important; font-weight:700 !important;
+  line-height:1.1; white-space:nowrap; text-align:center; overflow:hidden; text-overflow:ellipsis; max-width:76px; }
+.st-key-sidenav button span[data-testid="stIconMaterial"] { color:rgba(255,255,255,.85) !important; font-size:1.45rem !important; }
+.st-key-sidenav button:hover { background:rgba(255,255,255,.12) !important; }
+.st-key-sidenav button[aria-checked="true"], .st-key-sidenav button[kind="segmented_controlActive"] {
+  background:rgba(255,255,255,.24) !important; box-shadow:inset 0 0 0 1px rgba(255,255,255,.18) !important; }
+.st-key-sidenav button[aria-checked="true"] p, .st-key-sidenav button[aria-checked="true"] span { color:#fff !important; }
+
+/* ---- en-tête ---- */
+.pg-title { font-size:1.75rem; font-weight:900; color:var(--ink); line-height:1.1; letter-spacing:-.3px; }
+.pg-sub { font-size:.85rem; color:var(--muted); font-weight:600; margin-top:2px; }
+.st-key-coop [data-testid="stButtonGroup"] { background:var(--card) !important; border:none !important; box-shadow:var(--shadow) !important; }
+.st-key-coop button[aria-checked="true"], .st-key-coop button[kind="segmented_controlActive"] {
+  background:linear-gradient(135deg,var(--hero2),var(--hero)) !important; box-shadow:0 6px 16px -6px rgba(91,73,214,.6) !important; }
+[data-testid="stPopover"] button, .stDownloadButton button, .stButton button, .stLinkButton a {
+  border-radius:12px !important; border:none !important; background:var(--card) !important; box-shadow:var(--shadow) !important; }
+.st-key-offline_dl button { background:linear-gradient(135deg,#8F7DFF,#5B49D6) !important; box-shadow:0 8px 18px -8px rgba(91,73,214,.7) !important; }
+.stButton button[kind="primary"], .stDownloadButton button[kind="primary"], .st-key-pdf_ecam button, .st-key-pdf_upas button {
+  background:linear-gradient(135deg,#8F7DFF,#5B49D6) !important; color:#fff !important; }
+.st-key-pdf_ecam button p, .st-key-pdf_upas button p { color:#fff !important; }
+.tt-theme { border:none; background:var(--card); box-shadow:var(--shadow); }
+
+/* ---- cartes ---- */
+[class*="st-key-card"] { background:var(--card) !important; border:none !important; border-radius:20px !important;
+  box-shadow:var(--shadow) !important; backdrop-filter:none !important; padding:20px 22px !important; }
+[class*="st-key-dark"] { background:linear-gradient(160deg,#8F7DFF 0%,#6C5DD3 55%,#4E3DBF 100%) !important;
+  box-shadow:0 18px 40px -14px rgba(91,73,214,.6) !important; border-radius:20px !important; }
+.st-key-card_profile { background:linear-gradient(160deg,#8F7DFF 0%,#6C5DD3 55%,#4E3DBF 100%) !important; }
+.card-title { font-size:1.02rem; font-weight:800; color:var(--ink); }
+.muted { color:var(--muted); font-weight:600; }
+.arrow-btn { background:var(--soft); border:none; color:var(--accent); }
+.st-key-card_doublons { background:#FFF7EC !important; border-left:4px solid var(--amber) !important; }
+[data-testid="stExpander"] summary p { font-weight:700; }
+.mini .tr > div { background:linear-gradient(90deg,#A79BF2,#6C5DD3); }
+.fn-tr > div { background:linear-gradient(90deg,#fff, rgba(255,255,255,.55)); }
+.ev.g { background:linear-gradient(135deg,#8F7DFF,#5B49D6); }
+
+/* ---- cartes d'indicateurs en dégradé ---- */
+.kpis { display:grid; grid-template-columns:repeat(6, minmax(0,1fr)); gap:18px; margin:14px 0 18px; }
+.kpis .kpi { border:none; border-radius:18px; padding:16px 16px 14px; color:#fff; backdrop-filter:none;
+  background:linear-gradient(135deg,var(--c1),var(--c2)); box-shadow:0 14px 26px -14px var(--sh); }
+.kpis .kpi.c-purple { --c1:#A895FF; --c2:#6C5DD3; --sh:rgba(108,93,211,.7); }
+.kpis .kpi.c-blue   { --c1:#5E95FF; --c2:#3D5AFE; --sh:rgba(61,90,254,.6); }
+.kpis .kpi.c-coral  { --c1:#FF9C8F; --c2:#F45B69; --sh:rgba(244,91,105,.6); }
+.kpis .kpi.c-orange { --c1:#FFC77D; --c2:#FF8C42; --sh:rgba(255,140,66,.6); }
+.kpis .kpi.c-teal   { --c1:#55D6C8; --c2:#1FA59A; --sh:rgba(31,165,154,.55); }
+.kpis .kpi.c-green  { --c1:#74D9A4; --c2:#2FA36B; --sh:rgba(47,163,107,.55); }
+.kpis .kpi.c-pink   { --c1:#FF9BC9; --c2:#D6457F; --sh:rgba(214,69,127,.55); }
+.kpis .kpi .top { display:flex; align-items:center; gap:12px; }
+.kpis .kpi .ic { width:44px; height:44px; flex:none; border-radius:50%; background:rgba(255,255,255,.24);
+  display:grid; place-items:center; font-size:20px; }
+.kpis .kpi .val { font-size:1.65rem; font-weight:900; color:#fff; line-height:1; letter-spacing:-.5px; white-space:nowrap; }
+.kpis .kpi .val small { font-size:.78rem; font-weight:700; color:rgba(255,255,255,.8); margin-left:2px; }
+.kpis .kpi .lab { font-size:.8rem; font-weight:700; color:rgba(255,255,255,.92); margin-top:4px; line-height:1.15; display:block; }
+.kpis .kpi .bar { height:5px; border-radius:5px; background:rgba(255,255,255,.28); margin-top:14px; overflow:hidden; }
+.kpis .kpi .bar i { display:block; height:100%; border-radius:5px; background:#fff; }
+.kpis .kpi .sub { font-size:.72rem; color:rgba(255,255,255,.92); margin-top:7px; line-height:1.3; display:flex; justify-content:space-between; gap:6px; }
+.kpis .kpi .sub b { color:#fff; background:rgba(255,255,255,.22); padding:0 6px; border-radius:6px; }
+.kpis .kpi .sub .pc { font-weight:800; white-space:nowrap; }
+
+/* ---- tableau de bord ---- */
+.ov-big { font-size:2rem; font-weight:900; color:var(--ink); line-height:1; margin-top:6px; }
+.ov-lab { font-size:.82rem; color:var(--muted); font-weight:600; margin:4px 0 16px; }
+.legend { display:flex; gap:14px; justify-content:flex-end; font-size:.78rem; color:var(--muted); font-weight:700; }
+.legend i { display:inline-block; width:9px; height:9px; border-radius:50%; margin-right:5px; vertical-align:middle; }
+.mstats { display:grid; grid-template-columns:repeat(4, minmax(0,1fr)); gap:12px; border-top:1px solid var(--line);
+  padding-top:14px; margin-top:6px; }
+.mstat { display:flex; align-items:center; gap:10px; min-width:0; }
+.mstat .ci { width:38px; height:38px; flex:none; border-radius:50%; display:grid; place-items:center; color:#fff; font-size:16px; }
+.mstat .t { font-size:.74rem; color:var(--muted); font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.mstat .v { font-size:1.02rem; color:var(--ink); font-weight:900; }
+.tl { display:flex; flex-direction:column; gap:16px; margin-top:12px; }
+.tl-row { display:grid; grid-template-columns:78px 38px 1fr; align-items:center; gap:10px; }
+.tl-row .when { font-size:.74rem; color:var(--muted); font-weight:700; }
+.tl-row .ci { width:34px; height:34px; border-radius:50%; display:grid; place-items:center; color:#fff; font-size:14px; }
+.tl-row .tt { font-size:.9rem; font-weight:800; color:var(--ink); line-height:1.2; }
+.tl-row .ts { font-size:.74rem; color:var(--muted); font-weight:600; }
+.otbl { width:100%; border-collapse:collapse; font-size:.84rem; }
+.otbl th { text-align:left; font-size:.72rem; text-transform:uppercase; letter-spacing:.4px; color:var(--muted); font-weight:800;
+  padding:8px 10px; border-bottom:1px solid var(--line); white-space:nowrap; }
+.otbl td { padding:10px; border-bottom:1px solid var(--line); color:var(--ink); font-weight:600; white-space:nowrap; }
+.otbl td.b { font-weight:800; }
+.otbl tr:last-child td { border-bottom:none; }
+.pill2 { display:inline-block; min-width:70px; text-align:center; padding:4px 10px; border-radius:8px; font-size:.74rem; font-weight:800; color:#fff; }
+.pl-violet { background:#7B61FF; } .pl-coral { background:#FF6B81; } .pl-orange { background:#FFA24C; }
+.pl-green { background:#2FA36B; } .pl-grey { background:#C9CBD9; color:#4A4D63; }
+.tbl-foot { display:flex; justify-content:space-between; align-items:center; font-size:.78rem; color:var(--muted); font-weight:700; margin-top:8px; }
+.st-key-ov_freq [data-testid="stButtonGroup"], .st-key-dash_pg [data-testid="stButtonGroup"] { background:transparent !important; box-shadow:none !important; border:none !important; }
+.st-key-dash_pg { display:flex; justify-content:flex-end; }
+.st-key-ov_freq button[aria-checked="true"] { background:var(--soft) !important; }
+.st-key-ov_freq button, .st-key-dash_pg button { min-height:28px !important; padding:2px 10px !important; border-radius:8px !important; background:transparent !important; box-shadow:none !important; }
+.st-key-ov_freq button p, .st-key-dash_pg button p { font-size:.78rem !important; color:var(--muted) !important; font-weight:700 !important; }
+.st-key-ov_freq button[aria-checked="true"] p { color:var(--accent) !important; }
+.st-key-dash_pg button[aria-checked="true"] { background:#FF6B81 !important; }
+.st-key-dash_pg button[aria-checked="true"] p { color:#fff !important; }
+
+/* ---- mode sombre ---- */
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --ink:#ECEDF7; --muted:#9A9EB8; --line:rgba(236,237,247,.08); --soft:#2A2B45; --bg:#16172A; --bg2:#16172A;
+  --card:#22233A; --card-solid:#22233A; --btn:#2A2B45; --accent:#A79BF2; --warn-ink:#FFC98A;
+  --shadow:0 4px 24px rgba(0,0,0,.35); --hero:#6C5DD3; --hero2:#9A8CFF; --g1:#A79BF2; --g2:#8C7EF0; --g3:#4E4690; --amber:#FFB566; --red:#FF8296; }
+  :root:not([data-theme="light"]) .st-key-card_doublons { background:#33291D !important; } }
+:root[data-theme="dark"] { --ink:#ECEDF7; --muted:#9A9EB8; --line:rgba(236,237,247,.08); --soft:#2A2B45; --bg:#16172A;
+  --bg2:#16172A; --card:#22233A; --card-solid:#22233A; --btn:#2A2B45; --accent:#A79BF2; --warn-ink:#FFC98A;
+  --shadow:0 4px 24px rgba(0,0,0,.35); --hero:#6C5DD3; --hero2:#9A8CFF; --g1:#A79BF2; --g2:#8C7EF0; --g3:#4E4690; --amber:#FFB566; --red:#FF8296; }
+:root[data-theme="dark"] .st-key-card_doublons { background:#33291D !important; }
+
+/* ---- tablette / téléphone ---- */
+@media (max-width:1250px) { .kpis { grid-template-columns:repeat(3, minmax(0,1fr)); } }
+@media (max-width:768px) {
+  .block-container { padding:.8rem .7rem 1.6rem !important; }
+  .st-key-sidenav { position:static; width:auto; border-radius:18px; padding:8px; flex-direction:row !important; overflow-x:auto; }
+  .st-key-sidenav .sn-logo { display:none; }
+  .st-key-sidenav [data-testid="stButtonGroup"], .st-key-sidenav [data-testid="stButtonGroup"] > div { flex-direction:row !important; flex-wrap:nowrap !important; }
+  .st-key-sidenav button { min-width:76px; min-height:52px; }
+  .kpis { grid-template-columns:repeat(2, minmax(0,1fr)); gap:12px; }
+  .mstats { grid-template-columns:repeat(2, minmax(0,1fr)); }
+  .pg-title { font-size:1.4rem; }
+  .otbl th:nth-child(3), .otbl td:nth-child(3), .otbl th:nth-child(4), .otbl td:nth-child(4) { display:none; }
+}
+</style>
+"""
+
+NAV_ICONS = {
+    "Tableau de bord": (":material/dashboard:", "Accueil"), "Producteurs": (":material/groups:", "Producteurs"),
+    "Coachs": (":material/badge:", "Coachs"), "Symptômes": (":material/eco:", "Symptômes"),
+    "Carte": (":material/map:", "Carte"), "Rapports": (":material/picture_as_pdf:", "Rapports"),
+    "Données": (":material/table_view:", "Données"), "Suivi producteurs": (":material/checklist:", "Suivi"),
+    "Inspections": (":material/search:", "Inspections"), "Promesses": (":material/content_cut:", "Promesses"),
+}
+KPI_COLORS = {"Producteurs enquêtés": "c-purple", "Producteurs suivis": "c-purple", "Refus d'engagement": "c-coral",
+              "Engagement du ménage": "c-blue", "Inspection CSSVD": "c-teal", "Promesse de taille": "c-orange",
+              "Parcours complet": "c-pink", "Saint": "c-green", "Sain": "c-green", "Sains": "c-green"}
+
+
+def pct_txt(p: float) -> str:
+    return (f"{p:.1f}".replace(".", ",") if 0 < p < 10 else f"{p:.0f}") + " %"
+
+
+def time_ago(t) -> str:
+    if pd.isna(t):
+        return ""
+    sec = (pd.Timestamp.now(tz="UTC").tz_localize(None) - pd.Timestamp(t)).total_seconds()
+    if sec < 3600:
+        return f"il y a {max(int(sec // 60), 1)} min"
+    if sec < 86400:
+        return f"il y a {int(sec // 3600)} h"
+    if sec < 7 * 86400:
+        return f"il y a {int(sec // 86400)} j"
+    return pd.Timestamp(t).strftime("%d/%m/%Y")
+
+
+def mini_stats(items: list[tuple]) -> str:
+    """Rangée de mini-indicateurs : (icône, couleur, libellé, valeur)."""
+    return "<div class='mstats'>" + "".join(
+        f"<div class='mstat'><div class='ci' style='background:{c}'>{ic}</div>"
+        f"<div style='min-width:0'><div class='t'>{lab}</div><div class='v'>{v}</div></div></div>"
+        for ic, c, lab, v in items) + "</div>"
+
+
+def area_chart(df: pd.DataFrame, freq: str) -> go.Figure:
+    """Courbes en aires : fiches saisies et producteurs engagés par jour / semaine / mois."""
+    d = df.dropna(subset=["date"])
+    rule = {"Jour": "D", "Semaine": "W-MON", "Mois": "MS"}[freq]
+    g = d.set_index("date").groupby(pd.Grouper(freq=rule)).agg(
+        fiches=("prod_code", "size"), eng=("engagement", lambda x: int((x == True).sum())))  # noqa: E712
+    fig = go.Figure()
+    for col, name, color, fill in (("fiches", "Fiches", "#7B61FF", "rgba(123,97,255,.22)"),
+                                   ("eng", "Engagés", "#FFA24C", "rgba(255,162,76,.22)")):
+        fig.add_scatter(x=g.index, y=g[col], name=name, mode="lines+markers", line=dict(color=color, width=3, shape="spline"),
+                        marker=dict(size=7, color=color, line=dict(width=2, color="white")), fill="tozeroy",
+                        fillcolor=fill, hovertemplate="%{x|%d/%m}<br>%{y} " + name.lower() + "<extra></extra>")
+    fig.update_xaxes(showgrid=False, tickformat="%d/%m" if freq != "Mois" else "%b %Y",
+                     dtick=86400000 if freq == "Jour" and len(g) <= 14 else None)
+    fig.update_yaxes(gridcolor="rgba(138,143,163,.15)", zeroline=False, rangemode="tozero")
+    return base_layout(fig, 250)
+
+
+def donut_chart(values: list, colors: list, center: str, sub: str) -> go.Figure:
+    fig = go.Figure(go.Pie(values=values, hole=.74, sort=False, direction="clockwise", textinfo="none",
+                           marker=dict(colors=colors, line=dict(width=0)), hoverinfo="skip"))
+    fig.add_annotation(text=f"<b style='font-size:30px'>{center}</b><br><span style='font-size:12px;color:#8A8FA3'>{sub}</span>",
+                       showarrow=False, font=dict(family=FONT, color="#6C5DD3"))
+    return base_layout(fig, 240)
+
+
 def html(s: str) -> None:
     """Rend du HTML sans que Markdown n'interprète l'indentation."""
     st.markdown("\n".join(line.strip() for line in s.splitlines()), unsafe_allow_html=True)
@@ -415,18 +636,18 @@ def ring_svg(p: float) -> str:
 
 
 def kpi_cards(items: list[dict], cible: int) -> str:
-    """Compteurs « x / objectif » : 1 grande carte verte + 4 cartes avec anneau.
-    L'anneau = nombre ÷ objectif (le même calcul que « x / 1 000 ») ; le taux sur les enquêtés est écrit dessous."""
+    """Cartes d'indicateurs en dégradé : icône, « x / objectif », barre de progression (x ÷ objectif), taux dessous."""
     out = []
-    for i, k in enumerate(items):
-        hero = i == 0
+    for k in items:
+        p = k["v"] / cible * 100 if cible else 0
+        color = KPI_COLORS.get(k["lab"], "c-purple")
         out.append(
-            f"<div class='kpi {'hero' if hero else ''} {k.get('cls', '')}'>"
-            f"<div class='lab'><span class='ico'>{k['ico']}</span>{k['lab']}</div>"
-            f"<div class='row'><div class='val'>{fmt(k['v'])}<small>/ {fmt(cible)}</small></div>{ring_svg(k['v'] / cible * 100 if cible else 0)}</div>"
-            f"<div class='sub'>{k['sub']}</div></div>")
+            f"<div class='kpi {color}'><div class='top'><div class='ic'>{k['ico']}</div>"
+            f"<div style='min-width:0'><div class='val'>{fmt(k['v'])}<small>/ {fmt(cible)}</small></div>"
+            f"<span class='lab'>{k['lab']}</span></div></div>"
+            f"<div class='bar'><i style='width:{min(max(p, 0), 100):.1f}%'></i></div>"
+            f"<div class='sub'><span>{k['sub']}</span><span class='pc'>{pct_txt(p)}</span></div></div>")
     return "<div class='kpis'>" + "".join(out) + "</div>"
-
 
 def _slug(x) -> str:
     t = unicodedata.normalize("NFKD", str(x)).encode("ascii", "ignore").decode()
@@ -1645,7 +1866,7 @@ def watch_updates(slots: tuple[str, ...], key: str) -> None:
 # ----------------------------------------------------------------------------
 def base_layout(fig: go.Figure, h: int) -> go.Figure:
     fig.update_layout(height=h, margin=dict(l=0, r=0, t=10, b=0), paper_bgcolor="rgba(0,0,0,0)",
-                      plot_bgcolor="rgba(0,0,0,0)", font=dict(family=FONT, color="#6a7b69"), showlegend=False)
+                      plot_bgcolor="rgba(0,0,0,0)", font=dict(family=FONT, color="#8A8FA3"), showlegend=False)
     return fig
 
 
@@ -1679,7 +1900,7 @@ def ring_chart(rate: float, label: str) -> go.Figure:
                            marker=dict(colors=[GREEN, "rgba(127,127,127,.18)"]), textinfo="none", hoverinfo="skip"))
     fig.add_annotation(text=f"<span style='font-size:40px'>{r * 100:.0f}%</span><br>"
                             f"<span style='font-size:12px;color:#6a7b69'>{label}</span>",
-                       showarrow=False, font=dict(family=FONT, color="#4f9a4f"))  # lisible en mode clair et sombre
+                       showarrow=False, font=dict(family=FONT, color="#6C5DD3"))  # lisible en mode clair et sombre
     return base_layout(fig, 200)
 
 
@@ -2043,30 +2264,8 @@ def render_upas(page: str, pop) -> None:
     cible = objectif or max(n_suivis, 1)
     hectares = eng.drop_duplicates("code")["superficie"].sum()
 
-    # --- Bienvenue + pills ------------------------------------------------------
-    w1, w2 = st.columns([1.55, 1], vertical_alignment="bottom")
-    with w1:
-        k_eng, k_insp, k_prom = n_eng / cible, n_insp / cible, n_prom / cible
-        html(f"""
-        <div class='welcome'>Coopérative <span style='color:var(--accent)'>UPAS</span></div>
-        <div class='kp-row'>
-          <div class='kp'><span class='kp-lab'>Engagement du ménage</span>
-            <div class='kp-pill kp-striped'><div class='kp-fill' style='width:{min(k_eng * 100, 100):.1f}%'></div>
-            <span>{pct(k_eng)}</span></div></div>
-          <div class='kp'><span class='kp-lab'>Inspection CSSVD</span>
-            <div class='kp-pill kp-green'><span>{pct(k_insp)}</span></div></div>
-          <div class='kp'><span class='kp-lab'>Promesse de taille</span>
-            <div class='kp-pill kp-dark'><span>{pct(k_prom)}</span></div></div>
-        </div>""")
-    with w2:
-        n_sec = suivi["section"].nunique() if n_suivis else 0
-        n_loc = suivi["localite"].nunique() if n_suivis else 0
-        html(f"""
-        <div class='stats' style='display:flex; justify-content:flex-end; gap:34px; padding-bottom:4px'>
-          <div><div class='stat'><span class='ic'>🗺️</span><span class='num'>{n_sec}</span></div><div class='lab'>Sections</div></div>
-          <div><div class='stat'><span class='ic'>🏘️</span><span class='num'>{n_loc}</span></div><div class='lab'>Localités</div></div>
-          <div><div class='stat'><span class='ic'>🌳</span><span class='num'>{fmt(hectares)}</span></div><div class='lab'>Hectares</div></div>
-        </div>""")
+    n_sec = suivi["section"].nunique() if n_suivis else 0
+    n_loc = suivi["localite"].nunique() if n_suivis else 0
 
     def note(k: str) -> str:
         if n_double[k] > 0:
@@ -2179,7 +2378,7 @@ def render_upas(page: str, pop) -> None:
         with right:
             per = prom["periode"].value_counts().sort_index()
             tot = max(int(per.sum()), 1)
-            seg_cols = [GREEN, DARK, GREY, GREEN_L, "#3e7a3c"]
+            seg_cols = [GREEN, DARK, GREY, GREEN_L, "#7B61FF"]
             seg = "".join(
                 f"<div style='flex:{max(v / tot, .1):.3f}'><span class='muted' style='color:var(--ink)'>{v / tot * 100:.0f}%</span>"
                 f"<div class='bar' style='background:{seg_cols[i % 5]}'>{periode_label(k).split()[0] if v / tot > .2 else ''}</div></div>"
@@ -2280,7 +2479,7 @@ def render_upas(page: str, pop) -> None:
             st.plotly_chart(bar_h(split_counts(insp["etat"]), 320), config=CFG, width="stretch")
         with c5, st.container(key="card_i_agro"):
             html("<p class='card-title'>Pratiques d'agroforesterie</p>")
-            st.plotly_chart(bar_h(split_counts(insp["agrofo"]), 320, "#3e7a3c"), config=CFG, width="stretch")
+            st.plotly_chart(bar_h(split_counts(insp["agrofo"]), 320, "#7B61FF"), config=CFG, width="stretch")
         c6, c7 = st.columns(2, gap="medium")
         with c6, st.container(key="card_i_var"):
             html("<p class='card-title'>Variétés cultivées</p>")
@@ -2576,23 +2775,27 @@ def offline_button() -> None:
 # Application
 # ----------------------------------------------------------------------------
 html(CSS)
+html(THEME_CSS)
 
 # --- En-tête ---------------------------------------------------------------
 PAGES = {
     "ECAM": ["Tableau de bord", "Producteurs", "Coachs", "Symptômes", "Carte", "Rapports", "Données"],
     "UPAS": ["Tableau de bord", "Suivi producteurs", "Inspections", "Promesses", "Carte", "Rapports", "Données"],
 }
-h1, h0, h2, h4, h5, h3 = st.columns([1.2, 1.2, 5.0, .95, .36, 1.05], vertical_alignment="center")
-with h1:
-    html("<div class='brand'><div class='lg'>🌿</div><div><b>Thrive·Track</b><small>Suivi CSSVD</small></div></div>")
+h1, h0, h4, h5, h3 = st.columns([4.2, 1.35, 1.05, .36, 1.2], vertical_alignment="center")
+title_slot = h1.empty()
 with h0:
     with st.container(key="coop"):
         coop = st.segmented_control("Coopérative", list(PAGES), default="ECAM", key="coop_sel",
                                     label_visibility="collapsed") or "ECAM"
-with h2:
-    with st.container(key="nav"):
-        page = st.segmented_control("Navigation", PAGES[coop], default="Tableau de bord", key=f"nav_{coop}",
-                                    label_visibility="collapsed") or "Tableau de bord"
+with st.container(key="sidenav"):  # barre latérale violette (fixée à gauche sur PC, en haut sur téléphone)
+    html("<div class='sn-logo'>🌿</div>")
+    page = st.segmented_control("Navigation", PAGES[coop], default="Tableau de bord", key=f"nav_{coop}",
+                                format_func=lambda x: f"{NAV_ICONS[x][0]} {NAV_ICONS[x][1]}",
+                                label_visibility="collapsed") or "Tableau de bord"
+with title_slot:
+    html(f"<div class='pg-title'>{page}</div>"
+         f"<div class='pg-sub'>Thrive·Track · Coopérative {coop} · suivi CSSVD</div>")
 with h4:
     offline_button()
 with h5:
@@ -2679,28 +2882,6 @@ k_eng = prod_rate(df["engagement"] == True)  # noqa: E712
 k_insp = prod_rate(df["doc_fiche"] == 1)
 k_prom = prod_rate(df["doc_promesse"] == 1)
 
-# --- Bloc « Bienvenue » ----------------------------------------------------
-w1, w2 = st.columns([1.55, 1], vertical_alignment="bottom")
-with w1:
-    html(f"""
-    <div class='welcome'>Coopérative <span style='color:var(--accent)'>ECAM</span></div>
-    <div class='kp-row'>
-      <div class='kp'><span class='kp-lab'>Engagement du ménage</span>
-        <div class='kp-pill kp-striped'><div class='kp-fill' style='width:{min(max(k_eng * 100, 0), 100):.1f}%'></div>
-        <span>{pct(k_eng)}</span></div></div>
-      <div class='kp'><span class='kp-lab'>Inspection CSSVD</span>
-        <div class='kp-pill kp-green'><span>{pct(k_insp)}</span></div></div>
-      <div class='kp'><span class='kp-lab'>Promesse de taille</span>
-        <div class='kp-pill kp-dark'><span>{pct(k_prom)}</span></div></div>
-    </div>""")
-with w2:
-    html(f"""
-    <div class='stats' style='display:flex; justify-content:flex-end; gap:34px; padding-bottom:4px'>
-      <div><div class='stat'><span class='ic'>📝</span><span class='num'>{n_fiches}</span></div><div class='lab'>Fiches</div></div>
-      <div><div class='stat'><span class='ic'>🧑‍🌾</span><span class='num'>{n_coach}</span></div><div class='lab'>Coachs</div></div>
-      <div><div class='stat'><span class='ic'>🌳</span><span class='num'>{fmt(hectares)}</span></div><div class='lab'>Hectares</div></div>
-    </div>""")
-
 # --- Compteurs « x / objectif » --------------------------------------------
 def n_prod_where(mask: pd.Series) -> int:
     return int(df.loc[mask.fillna(False).astype(bool), "prod_code"].nunique())
@@ -2767,13 +2948,14 @@ _filtres = " · ".join(x for x in [
     f"coachs : {', '.join(f_coach)}" if f_coach else "",
     (f"période : {f_dates[0]:%d/%m/%Y} – {f_dates[1]:%d/%m/%Y}"
      if isinstance(f_dates, (tuple, list)) and len(f_dates) == 2 else "")] if x) or "toutes les données"
-_pb = st.columns([3, 1])[1]
-_pb.download_button("📄 Rapport PDF des indicateurs",
-                    lambda: ecam_pdf(pp, parc, n_saisies, objectif, _filtres, source),
-                    file_name=f"rapport_indicateurs_ECAM_{pd.Timestamp.now(tz='Africa/Abidjan'):%Y-%m-%d}.pdf",
-                    mime="application/pdf", width="stretch", key="pdf_ecam",
-                    help="Rapport synthétique : indicateurs, tableau par coach, refus par coach, swollen shoot par "
-                         "section, fréquence des symptômes. Tient compte des filtres de ⚙ Paramètres.")
+if page != "Tableau de bord":  # sur le tableau de bord, le bouton est dans la carte « Collecte »
+    _pb = st.columns([3, 1])[1]
+    _pb.download_button("📄 Rapport PDF des indicateurs",
+                        lambda: ecam_pdf(pp, parc, n_saisies, objectif, _filtres, source),
+                        file_name=f"rapport_indicateurs_ECAM_{pd.Timestamp.now(tz='Africa/Abidjan'):%Y-%m-%d}.pdf",
+                        mime="application/pdf", width="stretch", key="pdf_ecam",
+                        help="Rapport synthétique : indicateurs, tableau par coach, refus par coach, swollen shoot par "
+                             "section, fréquence des symptômes. Tient compte des filtres de ⚙ Paramètres.")
 
 if n_extra > 0:
     dbl = doublons_table(df_saisie)
@@ -2802,85 +2984,127 @@ st.write("")
 # PAGE : Tableau de bord
 # ============================================================================
 if page == "Tableau de bord":
-    left, right = st.columns([3, 1.05], gap="medium")
+    # --- ligne 1 : aperçu de la collecte + analyse ------------------------------
+    r1a, r1b = st.columns([2.1, 1], gap="medium")
+    with r1a, st.container(key="card_overview"):
+        t1, t2 = st.columns([1.4, 1], vertical_alignment="center")
+        t1.markdown("<p class='card-title' style='margin:0'>Collecte</p>"
+                    "<div class='muted' style='font-size:.8rem'>Aperçu de la période sélectionnée</div>",
+                    unsafe_allow_html=True)
+        with t2, st.container(key="ov_freq"):
+            freq = st.segmented_control("Période", ["Jour", "Semaine", "Mois"], default="Jour", key="ov_freq_sel",
+                                        label_visibility="collapsed") or "Jour"
+        c_l, c_r = st.columns([1, 2.6], gap="medium")
+        with c_l:
+            html(f"<div class='ov-big'>{fmt(n_fiches)}</div><div class='ov-lab'>Fiches (après fusion des doublons)</div>"
+                 f"<div class='ov-big'>{fmt(n_prod)}</div><div class='ov-lab'>Producteurs enquêtés</div>")
+            st.download_button("📄 Rapport PDF", lambda: ecam_pdf(pp, parc, n_saisies, objectif, _filtres, source),
+                               file_name=f"rapport_ECAM_{pd.Timestamp.now(tz='Africa/Abidjan'):%Y-%m-%d}.pdf",
+                               mime="application/pdf", type="primary", key="ov_pdf", width="stretch")
+        with c_r:
+            html("<div class='legend'><span><i style='background:#7B61FF'></i>Fiches</span>"
+                 "<span><i style='background:#FFA24C'></i>Engagés</span></div>")
+            st.plotly_chart(area_chart(df, freq), config=CFG, width="stretch")
+        n_gps = int(pp["lat"].notna().sum())
+        html(mini_stats([("🧑‍🌾", "#FF6B81", "Coachs actifs", fmt(n_coach)),
+                         ("🌳", "#7B61FF", "Hectares", fmt(hectares)),
+                         ("🗺️", "#4A7CF7", "Sections", fmt(pp["section"].nunique())),
+                         ("📍", "#26B5A8", "Parcelles GPS", f"{n_gps} · {pct(r_gps)}")]))
 
-    with left:
-        a1, a2, a3 = st.columns(3, gap="medium")
-        # Carte profil : coach le plus actif
-        top = df.groupby(["agent_id", "agent_nom"]).size().sort_values(ascending=False)
-        (cid, cname), cnt = top.index[0], int(top.iloc[0])
-        with a1, st.container(key="card_profile"):
-            html(f"""
-            <div class='muted' style='color:rgba(255,255,255,.8)'>🏆 Coach le plus actif</div>
-            <div class='prof-av'>{initials(cname)}</div>
-            <div class='prof-foot'>
-              <div><div class='prof-name'>{str(cname).title()}</div><div class='prof-role'>Coach · {cid}</div></div>
-              <div class='prof-pill'>{cnt} fiches</div>
-            </div>""")
-        # Activité
-        fig, week = activity_chart(df)
-        with a2, st.container(key="card_activity"):
-            html(f"""<span class='arrow-btn'>↗</span><p class='card-title'>Activité</p>
-            <div style='display:flex; align-items:center; gap:12px; margin-top:8px'>
-              <span class='big'>{week}</span><span class='muted'>fiches<br>7 derniers jours</span></div>""")
-            st.plotly_chart(fig, config=CFG, width="stretch")
-        # Taux d'engagement
-        n_oui = int((pp["engagement"] == True).sum())  # noqa: E712
-        n_non = int((pp["engagement"] == False).sum())  # noqa: E712
-        with a3, st.container(key="card_ring"):
-            html("<span class='arrow-btn'>↗</span><p class='card-title'>Engagement</p>")
-            st.plotly_chart(ring_chart(r_eng, "Producteurs engagés"), config=CFG, width="stretch")
-            html(f"""<div style='display:flex; gap:8px; justify-content:center'>
-            <span class='cal-chip'>✓ Oui · {n_oui}</span><span class='cal-chip'>✕ Non · {n_non}</span>
-            <span class='cal-chip' style='background:var(--hero);color:#fff;border-color:transparent'>{n_prod} producteurs</span></div>""")
+    n_oui = int((pp["engagement"] == True).sum())  # noqa: E712
+    n_non = int((pp["engagement"] == False).sum())  # noqa: E712
+    n_nr = len(pp) - n_oui - n_non
+    with r1b, st.container(key="card_analytics"):
+        html("<div style='display:flex;justify-content:space-between;align-items:center'>"
+             "<p class='card-title' style='margin:0'>Analyse</p><span class='muted'>Engagement du ménage</span></div>")
+        st.plotly_chart(donut_chart([n_oui, n_non, n_nr], ["#7B61FF", "#FF6B81", "#FFC93C"], pct(r_eng), "engagés"),
+                        config=CFG, width="stretch")
+        html(f"<div class='legend' style='justify-content:center'><span><i style='background:#7B61FF'></i>Engagés · {n_oui}</span>"
+             f"<span><i style='background:#FF6B81'></i>Refus · {n_non}</span>"
+             + (f"<span><i style='background:#FFC93C'></i>Non renseigné · {n_nr}</span>" if n_nr else "") + "</div>")
 
-        b1, b2 = st.columns([1, 2], gap="medium")
-        with b1, st.container(key="card_accordion"):
-            with st.expander("Répartition par section", expanded=True):
-                html(minibars(prod["section"].value_counts().head(6), n_prod))
-            with st.expander("Genre"):
-                html(minibars(prod["genre"].value_counts(), n_prod))
-            with st.expander("Type de ménage"):
-                html(minibars(df["menage"].value_counts().head(5)))
-            with st.expander("Lieu de résidence"):
-                html(minibars(prod["campement"].value_counts(), n_prod))
-            with st.expander("Plus grande exploitation"):
-                if prod["superficie"].notna().any():
-                    big = prod.sort_values("superficie", ascending=False).iloc[0]
-                    html(f"<div class='mini'><div class='nm'><b>{big.nom}</b><br><span class='muted'>"
-                         f"{big.name} · {big.section}</span></div><div class='vl' style='width:auto'>"
-                         f"{fmt(big.superficie, 2)} ha</div></div>")
-        with b2, st.container(key="card_calendar"):
-            html(calendar_html(df))
+    # --- ligne 2 : activités récentes + derniers producteurs --------------------
+    r2a, r2b = st.columns([1, 2.1], gap="medium")
+    last = df.dropna(subset=["date"]).sort_values("date", ascending=False)
+    with r2a, st.container(key="card_recent"):
+        html("<p class='card-title' style='margin:0'>Activités récentes</p>")
+        rows = []
+        for r in last.head(5).itertuples():
+            if r.cssvd == True:  # noqa: E712
+                ic, col, tt = "🦠", "#FFA24C", "Signes de CSSVD"
+            elif r.engagement == False:  # noqa: E712
+                ic, col, tt = "✋", "#FF6B81", "Refus d'engagement"
+            elif r.engagement == True:  # noqa: E712
+                ic, col, tt = "🤝", "#7B61FF", "Ménage engagé"
+            else:
+                ic, col, tt = "📝", "#4A7CF7", "Fiche saisie"
+            who = " · ".join(str(x) for x in (r.agent_id, str(r.prod_nom).title() if pd.notna(r.prod_nom) else None)
+                             if x not in (None, "") and pd.notna(x))
+            rows.append(f"<div class='tl-row'><div class='when'>{time_ago(r.date)}</div>"
+                        f"<div class='ci' style='background:{col}'>{ic}</div>"
+                        f"<div><div class='tt'>{tt}</div><div class='ts'>{who}</div></div></div>")
+        html("<div class='tl'>" + "".join(rows) + "</div>" if rows else "<div class='muted'>Aucune fiche datée.</div>")
 
-    with right:
-        docs = {
-            "Promesse": (pp["doc_promesse"] == 1).mean(),
-            "Fiche CSSVD": (pp["doc_fiche"] == 1).mean(),
-            "Aucun": (pp["doc_aucun"] == 1).mean(),
-        }
-        seg_cols = [GREEN, DARK, GREY]
-        seg = "".join(
-            f"<div style='flex:{max(v, .08):.3f}'><span class='muted' style='color:var(--ink)'>{pct(v)}</span>"
-            f"<div class='bar' style='background:{c}'>{k if v > .25 else ''}</div></div>"
-            for (k, v), c in zip(docs.items(), seg_cols))
-        with st.container(key="card_docs"):
-            html(f"""<div style='display:flex; justify-content:space-between; align-items:center'>
-            <p class='card-title'>Documents</p><span class='big' style='font-size:2rem'>{pct(r_doc)}</span></div>
-            <div class='seg'>{seg}</div>""")
+    with r2b, st.container(key="card_orders"):
+        o1, o2 = st.columns([1.6, 1], vertical_alignment="center")
+        o1.markdown("<p class='card-title' style='margin:0'>Derniers producteurs</p>"
+                    "<div class='muted' style='font-size:.8rem'>Statut d'engagement et de santé de la parcelle</div>",
+                    unsafe_allow_html=True)
+        q = o2.text_input("Rechercher", placeholder="🔎 Rechercher (code, nom, coach…)", key="dash_q",
+                          label_visibility="collapsed")
+        t = pp.sort_values("date", ascending=False)
+        if q:
+            ql = q.lower()
+            t = t[t[["prod_code", "prod_nom", "agent_id", "agent_nom", "section"]].astype(str)
+                  .apply(lambda c: c.str.lower().str.contains(ql, regex=False)).any(axis=1)]
+        per = 6
+        n_pg = max(1, min(-(-len(t) // per), 8))
+        pg = st.session_state.get("dash_pg_sel") or 1
+        pg = pg if pg <= n_pg else 1
+        view = t.iloc[(pg - 1) * per: pg * per]
 
-        cs = pp[pp["cssvd"] == True]  # noqa: E712
-        n_obs = sum(int((cs[k] == 1).sum()) > 0 for k in SYMPTOMES)
-        with st.container(key="dark_symptoms"):
-            html(f"""<div style='display:flex; justify-content:space-between; align-items:center; margin-bottom:6px'>
-            <span style='font-size:1.25rem'>Symptômes CSSVD</span><span style='font-size:2rem;font-weight:300'>{n_obs}/6</span></div>
-            <div class='t2' style='color:#a8a8a8;font-size:.78rem;margin-bottom:6px'>{len(cs)} producteurs avec signes ·
-            cliquez sur un symptôme pour voir les photos</div>""")
-            symptom_buttons(cs, "dash")
-            st.download_button("⬇  Exporter la liste (Excel)", to_xlsx(cssvd_table(parc)), key="dash_export",
-                               file_name=f"producteurs_swollen_shoot_{pd.Timestamp.now():%Y%m%d}.xlsx",
-                               mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-                               width="stretch", disabled=cs.empty)
+        def pill(v, yes, no, cy, cn):
+            return (f"<span class='pill2 {cy}'>{yes}</span>" if v == True else  # noqa: E712
+                    f"<span class='pill2 {cn}'>{no}</span>" if v == False else "<span class='pill2 pl-grey'>—</span>")  # noqa: E712
+
+        body = "".join(
+            f"<tr><td class='b'>{r.prod_code}</td><td>{str(r.prod_nom).title() if pd.notna(r.prod_nom) else ''}</td>"
+            f"<td>{r.agent_id if pd.notna(r.agent_id) else ''}</td><td>{r.section if pd.notna(r.section) else ''}</td>"
+            f"<td>{pill(r.engagement, 'Engagé', 'Refus', 'pl-violet', 'pl-coral')}</td>"
+            f"<td>{pill(r.cssvd, 'Signes', 'Sain', 'pl-orange', 'pl-green')}</td></tr>" for r in view.itertuples())
+        html("<table class='otbl'><thead><tr><th>Code</th><th>Producteur</th><th>Coach</th><th>Section</th>"
+             f"<th>Engagement</th><th>CSSVD</th></tr></thead><tbody>{body}</tbody></table>"
+             f"<div class='tbl-foot'><span>Affichage de {min((pg - 1) * per + 1, len(t))} à {min(pg * per, len(t))} "
+             f"sur {len(t)} producteurs</span><span>Liste complète : page Producteurs</span></div>")
+        if n_pg > 1:
+            with st.container(key="dash_pg"):
+                st.segmented_control("Page", list(range(1, n_pg + 1)), default=1, key="dash_pg_sel",
+                                     label_visibility="collapsed")
+
+    # --- ligne 3 : symptômes (photos) + répartition ------------------------------
+    r3a, r3b = st.columns([1.15, 1], gap="medium")
+    cs = pp[pp["cssvd"] == True]  # noqa: E712
+    n_obs = sum(int((cs[k] == 1).sum()) > 0 for k in SYMPTOMES)
+    with r3a, st.container(key="dark_symptoms"):
+        html(f"""<div style='display:flex; justify-content:space-between; align-items:center; margin-bottom:6px'>
+        <span style='font-size:1.15rem;font-weight:800'>Symptômes CSSVD</span><span style='font-size:1.8rem;font-weight:900'>{n_obs}/6</span></div>
+        <div style='color:rgba(255,255,255,.8);font-size:.78rem;margin-bottom:6px'>{len(cs)} producteurs avec signes ·
+        cliquez sur un symptôme pour voir les photos</div>""")
+        symptom_buttons(cs, "dash")
+        st.download_button("⬇  Exporter la liste (Excel)", to_xlsx(cssvd_table(parc)), key="dash_export",
+                           file_name=f"producteurs_swollen_shoot_{pd.Timestamp.now():%Y%m%d}.xlsx",
+                           mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                           width="stretch", disabled=cs.empty)
+    with r3b, st.container(key="card_accordion"):
+        html("<p class='card-title'>Répartition</p>")
+        with st.expander("Par section", expanded=True):
+            html(minibars(prod["section"].value_counts().head(8), n_prod))
+        with st.expander("Genre"):
+            html(minibars(prod["genre"].value_counts(), n_prod))
+        with st.expander("Type de ménage"):
+            html(minibars(df["menage"].value_counts().head(5)))
+        with st.expander("Lieu de résidence"):
+            html(minibars(prod["campement"].value_counts(), n_prod))
 
 # ============================================================================
 # PAGE : Producteurs
@@ -2957,7 +3181,7 @@ elif page == "Coachs":
         html("<p class='card-title'>Collectes par jour</p>")
         daily = df.dropna(subset=["date"]).groupby([df["date"].dt.date, "agent_id"]).size().rename("n").reset_index()
         fig = px.bar(daily, x="date", y="n", color="agent_id",
-                     color_discrete_sequence=[GREEN, DARK, GREEN_L, GREY, "#3e7a3c", "#c9c9c9", "#7a7a7a"])
+                     color_discrete_sequence=[GREEN, DARK, GREEN_L, GREY, "#7B61FF", "#c9c9c9", "#7a7a7a"])
         fig.update_layout(showlegend=True, legend=dict(orientation="h", y=-.2, title=None))
         fig.update_xaxes(title=None)
         fig.update_yaxes(title=None, gridcolor="rgba(0,0,0,.06)")

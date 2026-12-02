@@ -1,19 +1,19 @@
 # Thème : clair ou sombre selon le réglage du téléphone / PC de l'utilisateur
 [theme]
-primaryColor = "#5aa55a"
+primaryColor = "#6C5DD3"
 font = "sans-serif"
 
 [theme.light]
-primaryColor = "#5aa55a"
-backgroundColor = "#eef6ea"
-secondaryBackgroundColor = "#ffffff"
-textColor = "#18261a"
+primaryColor = "#6C5DD3"
+backgroundColor = "#F4F5FA"
+secondaryBackgroundColor = "#F4F3FD"
+textColor = "#2D2F48"
 
 [theme.dark]
-primaryColor = "#86cc82"
-backgroundColor = "#0f1a11"
-secondaryBackgroundColor = "#1a291c"
-textColor = "#e8f2e5"
+primaryColor = "#A79BF2"
+backgroundColor = "#16172A"
+secondaryBackgroundColor = "#22233A"
+textColor = "#ECEDF7"
 
 [server]
 # Taille maximale d'un export Kobo chargé via « ⚙ Paramètres » (Mo)
