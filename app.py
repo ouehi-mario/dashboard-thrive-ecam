@@ -2499,7 +2499,7 @@ def render_upas(page: str, pop) -> None:
             html("<table class='otbl'><thead><tr><th>Code</th><th>Section</th><th>Localité</th><th>Engagement</th>"
                  f"<th>Inspection</th><th>Promesse</th><th>CSSVD</th></tr></thead><tbody>{body}</tbody></table>"
                  f"<div class='tbl-foot'><span>Affichage de {min((pg - 1) * per + 1, len(t))} à {min(pg * per, len(t))} "
-                 f"sur {len(t)} producteurs</span><span>Liste complète : page Suivi</span></div>")
+                 f"sur {len(t)} producteurs</span><span>Liste complète : page Producteurs</span></div>")
             if n_pg > 1:
                 with st.container(key="dash_pg"):
                     st.segmented_control("Page", list(range(1, n_pg + 1)), default=1, key="upas_pg_sel",
@@ -2540,7 +2540,7 @@ def render_upas(page: str, pop) -> None:
                 st.plotly_chart(section_progress(suivi), config=CFG, width="stretch")
 
     # ======================================================================
-    elif page == "Suivi producteurs":
+    elif page == "Producteurs":  # suivi du parcours de chaque producteur
         c1, c2 = st.columns([1, 1.4], gap="medium")
         with c1, st.container(key="card_u_etape"):
             html("<p class='card-title'>Où en sont les producteurs ?</p>")
@@ -2647,6 +2647,82 @@ def render_upas(page: str, pop) -> None:
                 st.download_button("⬇ Exporter Excel", to_xlsx(t, "Parcelles CSSVD"),
                                    file_name="upas_parcelles_cssvd.xlsx", type="primary",
                                    mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
+
+    # ======================================================================
+    elif page == "Symptômes":
+        obs = insp[insp["signes"].notna()]
+        sig = insp[insp["signes"] == True]  # noqa: E712
+        n_sig_u = int(sig["code"].nunique())
+        c1, c2, c3 = st.columns([1, 1.3, 1], gap="medium")
+        with c1, st.container(key="card_us_ring"):
+            html("<p class='card-title'>Producteurs avec signes de CSSVD</p>")
+            st.plotly_chart(ring_chart(n_sig_u / ins_ok if ins_ok else np.nan, f"{n_sig_u} / {ins_ok} producteurs"),
+                            config=CFG, width="stretch")
+        with c2, st.container(key="card_us_freq"):
+            html("<p class='card-title'>Fréquence des symptômes</p>")
+            sym_all = pd.concat([sig["sympt_princ"], sig["sympt_sec"]])
+            freq = split_counts(sym_all)
+            if len(freq):
+                st.plotly_chart(bar_h(freq.head(8), 280), config=CFG, width="stretch")
+            else:
+                html("<div class='muted' style='margin-top:18px'>Aucun symptôme relevé : aucune parcelle inspectée "
+                     "ne présente de signes de CSSVD.</div>")
+        n_foy = int((insp["foyers"] == True).sum())  # noqa: E712
+        with c3, st.container(key="card_us_foyers"):
+            html("<p class='card-title'>Foyers de CSSVD</p>")
+            col_f = "#FF9F43" if n_foy else "#A99CF5"
+            html(f"<div class='tl' style='gap:14px'>"
+                 f"<div class='tl-row' style='grid-template-columns:38px 1fr'><div class='ci' style='background:{col_f}'>🔥</div>"
+                 f"<div><div class='tt'>{fmt(n_foy)}</div><div class='ts'>parcelles avec foyers</div></div></div>"
+                 f"<div class='tl-row' style='grid-template-columns:38px 1fr'><div class='ci' style='background:#6C5DD3'>🌳</div>"
+                 f"<div><div class='tt'>{fmt(insp['nb_foyers'].sum())}</div><div class='ts'>foyers relevés au total</div></div></div>"
+                 f"</div><div style='height:10px'></div>")
+            informee = sig["coop_informee"].eq(True).mean() if len(sig) else np.nan
+            html(minibars(pd.Series({"Connaissent les signes": int(insp["connait_signes"].eq(True).sum()),
+                                     "Coop. informée": int(sig["coop_informee"].eq(True).sum())}),
+                          max(ins_ok, 1))
+                 + f"<div class='muted' style='font-size:.78rem'>Coopérative informée : {pct(informee)} des parcelles "
+                   f"avec signes</div>")
+
+        with st.container(key="card_us_list"):
+            html("<p class='card-title'>Producteurs avec signes de CSSVD</p>"
+                 "<div class='muted'>1 ligne = 1 producteur inspecté avec signes · symptômes, foyers, GPS</div>")
+            if sig.empty:
+                st.info(f"Aucun des {ins_ok} producteurs inspectés ne présente de signes de CSSVD.")
+            else:
+                t = sig[["code", "parcelle", "section", "localite", "date", "sympt_princ", "sympt_sec",
+                         "nb_foyers", "arbres_foyer", "annee_signes", "coop_informee", "lat", "lon"]].rename(columns={
+                    "code": "Code producteur", "parcelle": "Code parcelle", "section": "Section", "localite": "Localité",
+                    "date": "Inspecté le", "sympt_princ": "Symptômes principaux", "sympt_sec": "Symptômes secondaires",
+                    "nb_foyers": "Nb foyers", "arbres_foyer": "Arbres infestés / foyer",
+                    "annee_signes": "Année d'apparition", "coop_informee": "Coopérative informée",
+                    "lat": "Latitude", "lon": "Longitude"})
+                t["Inspecté le"] = pd.to_datetime(t["Inspecté le"], errors="coerce").dt.strftime("%d/%m/%Y")
+                t["Coopérative informée"] = t["Coopérative informée"].map({True: "Oui", False: "Non"})
+                t = t.astype(object).where(t.notna(), "")  # cases vides plutôt que « None »
+                st.dataframe(t, width="stretch", hide_index=True)
+                st.download_button("⬇ Exporter Excel", to_xlsx(t, "Producteurs CSSVD"),
+                                   file_name=f"upas_producteurs_cssvd_{pd.Timestamp.now():%Y%m%d}.xlsx", type="primary",
+                                   mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
+            st.caption("ℹ Les fichiers UPAS ne contiennent pas de photos : la galerie de photos par symptôme "
+                       "n'existe que pour ECAM.")
+
+        if len(obs):
+            with st.container(key="card_us_sec"):
+                html("<p class='card-title'>Taux de CSSVD par section</p>")
+                g = obs.assign(section=obs["section"].fillna("Sans section")).groupby("section")
+                ts = pd.DataFrame({"inspectes": g["code"].nunique(),
+                                   "signes": g.apply(lambda x: x.loc[x["signes"] == True, "code"].nunique(),  # noqa: E712
+                                                     include_groups=False)})
+                ts["taux"] = ts["signes"] / ts["inspectes"]
+                ts = ts.sort_values(["taux", "inspectes"], ascending=[False, False]).reset_index()
+                fig = px.bar(ts, x="section", y="taux", text=ts["taux"].map(pct),
+                             color_discrete_sequence=["#FF9F43" if ts["signes"].sum() else GREEN],
+                             hover_data={"inspectes": True, "signes": True, "taux": ":.0%"})
+                fig.update_traces(marker_cornerradius=8, textposition="outside", cliponaxis=False)
+                fig.update_yaxes(visible=False, range=[0, max(float(ts["taux"].max()) * 1.25, .1)])
+                fig.update_xaxes(title=None)
+                st.plotly_chart(base_layout(fig, 300), config=CFG, width="stretch")
 
     # ======================================================================
     elif page == "Promesses":
@@ -2923,7 +2999,7 @@ html(THEME_CSS)
 # --- En-tête ---------------------------------------------------------------
 PAGES = {
     "ECAM": ["Tableau de bord", "Producteurs", "Coachs", "Symptômes", "Carte", "Rapports", "Données"],
-    "UPAS": ["Tableau de bord", "Suivi producteurs", "Inspections", "Promesses", "Carte", "Rapports", "Données"],
+    "UPAS": ["Tableau de bord", "Producteurs", "Inspections", "Promesses", "Symptômes", "Carte", "Rapports", "Données"],
 }
 h1, h0, h4, h5, h3 = st.columns([4.2, 1.35, 1.05, .36, 1.2], vertical_alignment="center")
 title_slot = h1.empty()

@@ -149,7 +149,8 @@ Le menu en haut à gauche permet de passer de **ECAM** à **UPAS**.
 | | ECAM | UPAS |
 |---|---|---|
 | Source | 1 export KoboToolbox | 3 fichiers liés par le code producteur |
-| Pages | Tableau de bord, Producteurs, Coachs, Symptômes, Carte, Données | Tableau de bord, Suivi producteurs, Inspections, Promesses, Carte, Données |
+| Pages communes | Tableau de bord, Producteurs, Symptômes, Carte, Rapports, Données | Tableau de bord, Producteurs, Symptômes, Carte, Rapports, Données |
+| Pages propres | Coachs | Inspections, Promesses |
 | Objectif | 1 000 producteurs | 1 000 producteurs |
 
 Les numéros de téléphone et les noms des conjointes (UPAS) ne sont jamais affichés.
