@@ -736,6 +736,46 @@ def cssvd_table(data: pd.DataFrame, signes: bool = True) -> pd.DataFrame:
     return out.sort_values(["Section", "ID coach", "Nom producteur"], na_position="last").reset_index(drop=True)
 
 
+def upas_parcelles_table(insp: pd.DataFrame, eng: pd.DataFrame, avec: bool) -> pd.DataFrame:
+    """UPAS : parcelles inspectées avec signes de swollen shoot (avec=True) ou saines (avec=False), avec superficies."""
+    sel = insp[insp["signes"] == avec].dropna(subset=["code"])
+    sup_tot = eng.dropna(subset=["code"]).groupby("code")["superficie"].max()
+    t = pd.DataFrame({
+        "Code producteur": sel["code"], "Code parcelle": sel["parcelle"], "Section": sel["section"],
+        "Localité": sel["localite"], "Inspecté le": sel["date"].dt.strftime("%d/%m/%Y"),
+        "Superficie visitée (ha)": sel["superficie"].round(2),
+        "Superficie totale du producteur (ha)": sel["code"].map(sup_tot).round(2),
+        "État de la parcelle": "Signes de swollen shoot" if avec else "Saine (aucun signe)",
+    })
+    if avec:
+        t["Symptômes principaux"] = sel["sympt_princ"]
+        t["Symptômes secondaires"] = sel["sympt_sec"]
+        t["Nb foyers"] = sel["nb_foyers"]
+        t["Arbres infestés / foyer"] = sel["arbres_foyer"]
+        t["Année d'apparition"] = sel["annee_signes"]
+        t["Coopérative informée"] = sel["coop_informee"].map({True: "Oui", False: "Non"})
+    t["Latitude"], t["Longitude"] = sel["lat"], sel["lon"]
+    return t.sort_values(["Section", "Code producteur"], na_position="last").reset_index(drop=True)
+
+
+def extraction_card(key: str, items: list[tuple], where: str) -> None:
+    """Carte « Extractions » : un bouton Excel par liste (titre, tableau, nom de fichier, colonne superficie)."""
+    with st.container(key=key):
+        html("<p class='card-title'>📥 Extractions : plantations saines / avec swollen shoot</p>"
+             f"<div class='muted'>Producteurs et leurs plantations, avec les superficies · détail et filtres : {where}</div>")
+        cols = st.columns(len(items), gap="medium")
+        for col, (titre, t, fichier, sup) in zip(cols, items):
+            with col:
+                ha = fmt(t[sup].sum(), 1) if sup in t and len(t) else "0"
+                n_prod = t.iloc[:, 0].nunique() if len(t) else 0
+                html(f"<div style='font-weight:600;margin-top:6px'>{titre}</div>"
+                     f"<div class='muted'>{len(t)} plantation(s) · {n_prod} producteur(s) · {ha} ha</div>")
+                st.download_button(f"⬇ {titre} (Excel)", to_xlsx(t, titre[:31]) if len(t) else b"",
+                                   file_name=f"{fichier}_{pd.Timestamp.now():%Y%m%d}.xlsx", type="primary",
+                                   mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                                   width="stretch", disabled=t.empty, key=f"{key}_{fichier}")
+
+
 def _style_sheet(ws, t: pd.DataFrame, freeze: str = "F2") -> None:
     from openpyxl.styles import Alignment, Font, PatternFill
 
@@ -2206,6 +2246,11 @@ def render_upas(page: str, pop) -> None:
 
     # ======================================================================
     elif page == "Suivi producteurs":
+        extraction_card("card_u_extract",
+                        [("🌿 Parcelles saines", upas_parcelles_table(insp, eng, False), "upas_producteurs_parcelles_saines",
+                          "Superficie visitée (ha)"),
+                         ("🦠 Parcelles avec swollen shoot", upas_parcelles_table(insp, eng, True),
+                          "upas_producteurs_parcelles_swollen_shoot", "Superficie visitée (ha)")], "page Inspections")
         c1, c2 = st.columns([1, 1.4], gap="medium")
         with c1, st.container(key="card_u_etape"):
             html("<p class='card-title'>Où en sont les producteurs ?</p>")
@@ -2299,24 +2344,7 @@ def render_upas(page: str, pop) -> None:
             html(f"<p class='card-title'>🧾 Producteurs et parcelles {'avec swollen shoot' if avec else 'saines'}</p>"
                  "<div class='muted'>1 ligne = 1 parcelle inspectée " + ("avec signes de CSSVD" if avec else "sans aucun signe de CSSVD")
                  + " · producteur, parcelle, superficies, GPS" + (", symptômes, foyers" if avec else "") + "</div>")
-            sel = insp[insp["signes"] == avec].dropna(subset=["code"])
-            sup_tot = eng.dropna(subset=["code"]).groupby("code")["superficie"].max()
-            t = pd.DataFrame({
-                "Code producteur": sel["code"], "Code parcelle": sel["parcelle"], "Section": sel["section"],
-                "Localité": sel["localite"], "Inspecté le": sel["date"].dt.strftime("%d/%m/%Y"),
-                "Superficie visitée (ha)": sel["superficie"].round(2),
-                "Superficie totale du producteur (ha)": sel["code"].map(sup_tot).round(2),
-                "État de la parcelle": "Signes de swollen shoot" if avec else "Saine (aucun signe)",
-            })
-            if avec:
-                t["Symptômes principaux"] = sel["sympt_princ"]
-                t["Symptômes secondaires"] = sel["sympt_sec"]
-                t["Nb foyers"] = sel["nb_foyers"]
-                t["Arbres infestés / foyer"] = sel["arbres_foyer"]
-                t["Année d'apparition"] = sel["annee_signes"]
-                t["Coopérative informée"] = sel["coop_informee"].map({True: "Oui", False: "Non"})
-            t["Latitude"], t["Longitude"] = sel["lat"], sel["lon"]
-            t = t.sort_values(["Section", "Code producteur"], na_position="last").reset_index(drop=True)
+            t = upas_parcelles_table(insp, eng, avec)
             m1, m2, m3, m4 = st.columns(4)
             m1.metric("Parcelles", len(t))
             m2.metric("Producteurs", t["Code producteur"].nunique())
@@ -2936,6 +2964,12 @@ elif page == "Producteurs":
         bins = pd.cut(age, [0, 30, 40, 50, 60, 120], labels=["< 30", "30-39", "40-49", "50-59", "60 +"], right=False)
         st.plotly_chart(bar_h(bins.value_counts().sort_index(ascending=False), color=DARK), config=CFG,
                         width="stretch")
+    _sw, _sa = cssvd_table(parc, signes=True), cssvd_table(parc, signes=False)
+    _sw = _sw[["Code planteur"] + [c for c in _sw if c != "Code planteur"]]
+    _sa = _sa[["Code planteur"] + [c for c in _sa if c != "Code planteur"]]
+    extraction_card("card_extract", [("🌿 Plantations saines", _sa, "producteurs_plantations_saines", "Superficie parcelle (ha)"),
+                                     ("🦠 Plantations avec swollen shoot", _sw, "producteurs_plantations_swollen_shoot",
+                                      "Superficie parcelle (ha)")], "page Symptômes")
     with st.container(key="card_table"):
         html("<p class='card-title'>🧾 Liste des producteurs</p>"
              "<div class='muted'>1 ligne = 1 code producteur (fiches en double fusionnées)</div>")
