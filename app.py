@@ -2493,8 +2493,14 @@ def render_upas(page: str, pop) -> None:
                         continue
                     r = r[[c for c in r.columns if not re.search(r"contact|nom conjointe", _norm(c))]]
                     st.dataframe(r, width="stretch", height=480)
-                    st.download_button("⬇ Télécharger (CSV)", r.to_csv(index=False, sep=";").encode("utf-8-sig"),
-                                       file_name=f"{slot}.csv", mime="text/csv", key=f"dl_{slot}")
+                    u1, u2 = st.columns(2)
+                    u1.download_button("⬇ Télécharger (Excel)", lambda r=r: df_to_xlsx_bytes(r),
+                                       file_name=f"{slot}_{pd.Timestamp.now():%Y%m%d}.xlsx", type="primary",
+                                       mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                                       width="stretch", key=f"dlx_{slot}")
+                    u2.download_button("⬇ Télécharger (CSV)", r.to_csv(index=False, sep=";").encode("utf-8-sig"),
+                                       file_name=f"{slot}_{pd.Timestamp.now():%Y%m%d}.csv", mime="text/csv",
+                                       width="stretch", key=f"dl_{slot}")
 
 
 def _tri(s: pd.Series):
@@ -3262,9 +3268,10 @@ else:
             data = raw.loc[raw.index.intersection(df_saisie.index)]
         st.dataframe(data, width="stretch", height=560)
         d1, d2 = st.columns(2)
-        d1.download_button("⬇ Télécharger (CSV)", data.to_csv(index=False, sep=";").encode("utf-8-sig"),
-                           file_name="cssvd_export.csv", mime="text/csv", width="stretch")
-        if view != vues[0]:
-            d2.download_button("⬇ Télécharger (Excel)", df_to_xlsx_bytes(data),
-                               file_name="ecam_fiches_fusionnees.xlsx" if view == vues[1] else "ecam_export_origine.xlsx",
-                               mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", width="stretch")
+        nom = {vues[0]: "ecam_donnees_normalisees", vues[1]: "ecam_fiches_fusionnees"}.get(view, "ecam_export_origine")
+        stamp = pd.Timestamp.now().strftime("%Y%m%d")
+        d1.download_button("⬇ Télécharger (Excel)", lambda: df_to_xlsx_bytes(data), file_name=f"{nom}_{stamp}.xlsx",
+                           mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                           type="primary", width="stretch", key="dl_data_xlsx")
+        d2.download_button("⬇ Télécharger (CSV)", data.to_csv(index=False, sep=";").encode("utf-8-sig"),
+                           file_name=f"{nom}_{stamp}.csv", mime="text/csv", width="stretch", key="dl_data_csv")
