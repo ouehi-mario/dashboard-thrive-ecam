@@ -702,9 +702,10 @@ def show_gallery(k: str, data: pd.DataFrame) -> None:
         st.warning(f"{sum(fails.values())} photo(s) non affichée(s) — utilisez « Ouvrir la photo » :\n{lines}{conseil}")
 
 
-def cssvd_table(data: pd.DataFrame) -> pd.DataFrame:
-    """Liste des parcelles avec signes de swollen shoot (1 ligne = 1 parcelle enquêtée)."""
-    d = data[data["cssvd"] == True].copy()  # noqa: E712
+def cssvd_table(data: pd.DataFrame, signes: bool = True) -> pd.DataFrame:
+    """Parcelles enquêtées avec signes de swollen shoot (signes=True) ou saines, sans signe (signes=False).
+    1 ligne = 1 parcelle : producteur, coach, plantation, superficies, documents, GPS (+ symptômes et photos)."""
+    d = data[data["cssvd"] == signes].copy()
     sym_cols = list(SYMPTOMES)
     d["symptomes"] = d[sym_cols].apply(
         lambda r: ", ".join(SYMPTOMES[k][0] for k in sym_cols if r[k] == 1), axis=1) if len(d) else ""
@@ -717,15 +718,18 @@ def cssvd_table(data: pd.DataFrame) -> pd.DataFrame:
         "Section": d["section"], "Localité": d["localite"], "Lieu de résidence": d["campement"],
         "Code parcelle": d["plantation"],
         "Superficie parcelle (ha)": d["sup_parc"].round(2), "Superficie totale (ha)": d["sup_tot"].round(2),
+        "État de la parcelle": "Signes de swollen shoot" if signes else "Saine (aucun signe)",
         "Nb symptômes": d["nb_symptomes"], "Symptômes observés": d["symptomes"],
     })
-    for k in sym_cols:
+    if not signes:  # parcelles saines : pas de colonnes de symptômes
+        out = out.drop(columns=["Nb symptômes", "Symptômes observés"])
+    for k in (sym_cols if signes else []):
         out[SYMPTOMES[k][0]] = np.where(d[k] == 1, "Oui", "Non")
     out["Engagement"] = d["engagement"].map({True: "Oui", False: "Non"})
     out["Fiche inspection CSSVD"] = np.where(d["doc_fiche"] == 1, "Oui", "Non")
     out["Promesse de taille"] = np.where(d["doc_promesse"] == 1, "Oui", "Non")
     out["Latitude"], out["Longitude"] = d["lat"], d["lon"]
-    for k in sym_cols:
+    for k in (sym_cols if signes else []):
         if f"photo_{k}" in d:
             out[f"Photo – {SYMPTOMES[k][0]}"] = d[f"photo_{k}"]
     out = out.dropna(axis=1, how="all")
@@ -2289,22 +2293,50 @@ def render_upas(page: str, pop) -> None:
             html("<p class='card-title'>Densité de plantation</p>")
             st.plotly_chart(bar_h(insp["densite"].value_counts(), 200, DARK), config=CFG, width="stretch")
         with st.container(key="card_i_signes"):
-            html("<p class='card-title'>⚠ Parcelles avec signes de CSSVD</p>")
-            sig = insp[insp["signes"] == True]  # noqa: E712
-            if sig.empty:
-                st.success(f"Aucun des {ins_ok} producteurs inspectés ne présente de signes de CSSVD.")
+            liste = st.segmented_control("Liste à extraire", ["🦠 Avec swollen shoot", "🌿 Saines"],
+                                         default="🦠 Avec swollen shoot", key="u_ex_liste") or "🦠 Avec swollen shoot"
+            avec = liste.startswith("🦠")
+            html(f"<p class='card-title'>🧾 Producteurs et parcelles {'avec swollen shoot' if avec else 'saines'}</p>"
+                 "<div class='muted'>1 ligne = 1 parcelle inspectée " + ("avec signes de CSSVD" if avec else "sans aucun signe de CSSVD")
+                 + " · producteur, parcelle, superficies, GPS" + (", symptômes, foyers" if avec else "") + "</div>")
+            sel = insp[insp["signes"] == avec].dropna(subset=["code"])
+            sup_tot = eng.dropna(subset=["code"]).groupby("code")["superficie"].max()
+            t = pd.DataFrame({
+                "Code producteur": sel["code"], "Code parcelle": sel["parcelle"], "Section": sel["section"],
+                "Localité": sel["localite"], "Inspecté le": sel["date"].dt.strftime("%d/%m/%Y"),
+                "Superficie visitée (ha)": sel["superficie"].round(2),
+                "Superficie totale du producteur (ha)": sel["code"].map(sup_tot).round(2),
+                "État de la parcelle": "Signes de swollen shoot" if avec else "Saine (aucun signe)",
+            })
+            if avec:
+                t["Symptômes principaux"] = sel["sympt_princ"]
+                t["Symptômes secondaires"] = sel["sympt_sec"]
+                t["Nb foyers"] = sel["nb_foyers"]
+                t["Arbres infestés / foyer"] = sel["arbres_foyer"]
+                t["Année d'apparition"] = sel["annee_signes"]
+                t["Coopérative informée"] = sel["coop_informee"].map({True: "Oui", False: "Non"})
+            t["Latitude"], t["Longitude"] = sel["lat"], sel["lon"]
+            t = t.sort_values(["Section", "Code producteur"], na_position="last").reset_index(drop=True)
+            m1, m2, m3, m4 = st.columns(4)
+            m1.metric("Parcelles", len(t))
+            m2.metric("Producteurs", t["Code producteur"].nunique())
+            m3.metric("Superficie visitée (ha)", fmt(t["Superficie visitée (ha)"].sum(), 1))
+            m4.metric("Superficie totale des producteurs (ha)",
+                      fmt(t.drop_duplicates("Code producteur")["Superficie totale du producteur (ha)"].sum(), 1))
+            if t.empty:
+                st.info(f"Aucune parcelle {'avec signes de CSSVD' if avec else 'saine'} parmi les {ins_ok} producteurs inspectés.")
             else:
-                t = sig[["code", "parcelle", "section", "localite", "date", "sympt_princ", "sympt_sec",
-                         "nb_foyers", "arbres_foyer", "annee_signes", "coop_informee", "lat", "lon"]].rename(columns={
-                    "code": "Code producteur", "parcelle": "Code parcelle", "section": "Section", "localite": "Localité",
-                    "date": "Date", "sympt_princ": "Symptômes principaux", "sympt_sec": "Symptômes secondaires",
-                    "nb_foyers": "Nb foyers", "arbres_foyer": "Arbres infestés / foyer",
-                    "annee_signes": "Année apparition", "coop_informee": "Coopérative informée",
-                    "lat": "Latitude", "lon": "Longitude"})
-                st.dataframe(t, width="stretch", hide_index=True)
-                st.download_button("⬇ Exporter Excel", to_xlsx(t, "Parcelles CSSVD"),
-                                   file_name="upas_parcelles_cssvd.xlsx", type="primary",
-                                   mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
+                st.dataframe(t, width="stretch", hide_index=True, height=360)
+            nom = "swollen_shoot" if avec else "saines"
+            stamp = pd.Timestamp.now().strftime("%Y%m%d")
+            d1, d2, _ = st.columns([1, 1, 2])
+            d1.download_button("⬇ Exporter Excel", to_xlsx(t, "Parcelles " + ("swollen shoot" if avec else "saines")),
+                               file_name=f"upas_producteurs_parcelles_{nom}_{stamp}.xlsx", type="primary",
+                               mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                               width="stretch", disabled=t.empty, key=f"u_ex_xlsx_{nom}")
+            d2.download_button("⬇ Exporter CSV", t.to_csv(index=False, sep=";").encode("utf-8-sig"),
+                               file_name=f"upas_producteurs_parcelles_{nom}_{stamp}.csv", mime="text/csv",
+                               width="stretch", disabled=t.empty, key=f"u_ex_csv_{nom}")
 
     # ======================================================================
     elif page == "Promesses":
@@ -2994,35 +3026,44 @@ elif page == "Symptômes":
 
     # --- Export de la liste des producteurs avec swollen shoot ---------------
     with st.container(key="card_s_export"):
-        html("<p class='card-title'>🧾 Producteurs avec swollen shoot</p>"
-             "<div class='muted'>1 ligne = 1 parcelle enquêtée avec signes de CSSVD · coach, parcelle, symptômes, GPS, photos</div>")
-        tab = cssvd_table(parc)
+        liste = st.segmented_control("Liste à extraire", ["🦠 Avec swollen shoot", "🌿 Saines"],
+                                     default="🦠 Avec swollen shoot", key="ex_liste") or "🦠 Avec swollen shoot"
+        avec = liste.startswith("🦠")
+        html(f"<p class='card-title'>🧾 Producteurs et plantations {'avec swollen shoot' if avec else 'saines'}</p>"
+             "<div class='muted'>1 ligne = 1 plantation enquêtée " + ("avec signes de CSSVD" if avec else "sans aucun signe de CSSVD")
+             + " · producteur, coach, plantation, superficies, documents, GPS" + (", symptômes, photos" if avec else "") + "</div>")
+        tab = cssvd_table(parc, signes=avec)
         e1, e2, e3 = st.columns(3)
         fs_sec = e1.multiselect("Section", sorted(tab["Section"].dropna().unique()), key="ex_sec")
         fs_coach = e2.multiselect("Coach", sorted(tab["ID coach"].dropna().unique()), key="ex_coach")
-        fs_sym = e3.multiselect("Symptôme", [v[0] for v in SYMPTOMES.values()], key="ex_sym",
-                                help="Parcelles présentant au moins un des symptômes choisis.")
+        fs_sym = e3.multiselect("Symptôme", [v[0] for v in SYMPTOMES.values()], key="ex_sym", disabled=not avec,
+                                help="Parcelles présentant au moins un des symptômes choisis (liste « avec swollen shoot »).")
+        fs_sym = fs_sym if avec else []
         if fs_sec:
             tab = tab[tab["Section"].isin(fs_sec)]
         if fs_coach:
             tab = tab[tab["ID coach"].isin(fs_coach)]
         if fs_sym:
             tab = tab[(tab[fs_sym] == "Oui").any(axis=1)]
-        m1, m2, m3, m4 = st.columns(4)
-        m1.metric("Parcelles", len(tab))
+        m1, m2, m3, m4, m5 = st.columns(5)
+        m1.metric("Plantations", len(tab))
         m2.metric("Producteurs", tab["Code planteur"].nunique())
         m3.metric("Coachs", tab["ID coach"].nunique())
-        m4.metric("Superficie totale (ha)", fmt(tab.drop_duplicates("Code planteur")["Superficie totale (ha)"].sum(), 1))
+        m4.metric("Superficie des plantations (ha)", fmt(tab["Superficie parcelle (ha)"].sum(), 1)
+                  if "Superficie parcelle (ha)" in tab else "–")
+        m5.metric("Superficie totale des producteurs (ha)",
+                  fmt(tab.drop_duplicates("Code planteur")["Superficie totale (ha)"].sum(), 1)
+                  if "Superficie totale (ha)" in tab else "–")
         # Les liens Kobo ne s'ouvrent pas dans un navigateur sans compte Kobo (« Non trouvé ») :
         # on affiche 📷 dans le tableau, et les photos des lignes cochées juste en dessous (via la clé Kobo / l'archive).
         photo_cols = [c for c in tab if c.startswith("Photo")]
         disp = tab.copy()
         for c in photo_cols:
             disp[c] = np.where(tab[c].astype("string").str.startswith("http").fillna(False), "📷", "")
-        ev = st.dataframe(disp, width="stretch", hide_index=True, height=380, key="tab_cssvd",
-                          on_select="rerun", selection_mode="multi-row")
-        rows = list(ev.selection.rows) if ev is not None and hasattr(ev, "selection") else []
-        if not rows:
+        ev = st.dataframe(disp, width="stretch", hide_index=True, height=380, key="tab_cssvd" if avec else "tab_saines",
+                          on_select="rerun" if avec else "ignore", selection_mode="multi-row")
+        rows = list(ev.selection.rows) if avec and ev is not None and hasattr(ev, "selection") else []
+        if avec and not rows:
             st.caption("👆 Cochez une ou plusieurs lignes (case à gauche) pour afficher leurs photos ici.")
         token = kobo_token()
         for ridx in rows[:5]:
@@ -3047,17 +3088,19 @@ elif page == "Symptômes":
         if len(rows) > 5:
             st.caption(f"Photos des 5 premières lignes cochées affichées ({len(rows)} cochées).")
         stamp = pd.Timestamp.now().strftime("%Y%m%d")
+        nom = "swollen_shoot" if avec else "saines"
         d1, d3, d2, _ = st.columns([1, 1.3, 1, 1])
-        d1.download_button("⬇ Exporter Excel", to_xlsx(tab), file_name=f"producteurs_swollen_shoot_{stamp}.xlsx",
+        d1.download_button("⬇ Exporter Excel", to_xlsx(tab, "Plantations " + ("swollen shoot" if avec else "saines")),
+                           file_name=f"producteurs_plantations_{nom}_{stamp}.xlsx",
                            mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
                            type="primary", width="stretch", disabled=tab.empty)
         d3.download_button("⬇ Excel par section", ecam_xlsx_by_section(tab) if not tab.empty else b"",
-                           file_name=f"producteurs_swollen_shoot_par_section_{stamp}.xlsx",
+                           file_name=f"producteurs_plantations_{nom}_par_section_{stamp}.xlsx",
                            mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
                            type="primary", width="stretch", disabled=tab.empty,
                            help="Une feuille « Résumé » + une feuille par section")
         d2.download_button("⬇ Exporter CSV", tab.to_csv(index=False, sep=";").encode("utf-8-sig"),
-                           file_name=f"producteurs_swollen_shoot_{stamp}.csv", mime="text/csv",
+                           file_name=f"producteurs_plantations_{nom}_{stamp}.csv", mime="text/csv",
                            width="stretch", disabled=tab.empty)
 
     with st.container(key="card_s_sec"):
